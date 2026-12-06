@@ -47,7 +47,8 @@
   .ana-head { display:flex; align-items:center; justify-content:space-between;
               padding:10px 12px; cursor:pointer; user-select:none; }
   .ana-head b { font-size:13px; letter-spacing:.3px; }
-  .ana-head svg { transition:transform .2s; }
+  .ana-head .note { flex:1; padding:0 8px; color:var(--muted); font-size:10px; line-height:1.3; }
+  .ana-head svg { transition:transform .2s; flex:0 0 auto; }
   .ana.closed .ana-head svg { transform:rotate(-90deg); }
   .ana-body { display:none; padding:0 12px 12px; }
   .ana:not(.closed) .ana-body { display:block; }
@@ -73,6 +74,7 @@
   .trow:last-child { border-bottom:none; }
   .trow .name { flex:1; font-size:13px; min-width:0; overflow:hidden;
                 text-overflow:ellipsis; white-space:nowrap; }
+  .trow.wide .name, .trow .name.wide { white-space:normal; line-height:1.3; }
   .trow .cnt { color:var(--accent); font-weight:600; font-size:12.5px;
                font-variant-numeric:tabular-nums; }
   .trow.act { cursor:pointer; }
@@ -91,14 +93,18 @@
   .bar span { position:absolute; inset:0; display:flex; align-items:center;
               justify-content:center; font-size:10px; color:#fff;
               font-variant-numeric:tabular-nums; }
-  .hint { color:var(--muted); font-size:10px; margin-top:6px; }
+  .hint { color:var(--muted); font-size:10px; margin-top:6px; line-height:1.4; }
+  .hint b { color:var(--text); }
+  .hint a { color:var(--accent); }
+  .trow .up, .trow .dn, .hint .up, .hint .dn { font-weight:600; }
+  .trow .up, .hint .up { color:var(--green); } .trow .dn, .hint .dn { color:var(--red); }
   .dup-copy { flex:0 0 auto; background:var(--panel2); color:var(--accent);
               border:1px solid var(--border); border-radius:6px; padding:3px 8px;
               font-size:10px; cursor:pointer; white-space:nowrap; }
   /* динамика по дням */
-  .days { display:flex; align-items:flex-end; gap:3px; height:80px; margin:6px 0 4px; }
+  .days { display:flex; align-items:flex-end; gap:3px; height:84px; margin:6px 0 4px; }
   .days > div { flex:1; display:flex; flex-direction:column; align-items:center;
-                justify-content:flex-end; height:100%; }
+                justify-content:flex-end; height:100%; min-width:0; }
   .days .b { width:100%; background:var(--accent); border-radius:3px 3px 0 0;
              opacity:.85; }
   .days .lb { font-size:8.5px; color:var(--muted); margin-top:3px;
@@ -110,7 +116,6 @@
                 text-align:center; }
   .flow b { display:block; font-size:16px; }
   .flow .up b { color:var(--green); } .flow .dn b { color:var(--red); }
-  .flow span { color:var(--muted); font-size:10px; }
   .drop { padding:7px 0; border-bottom:1px solid var(--border); }
   .drop:last-child { border-bottom:none; }
   .drop .a { font-size:12px; font-weight:600; overflow:hidden;
@@ -118,6 +123,7 @@
   .drop .p { font-size:12px; color:var(--red); font-variant-numeric:tabular-nums; }
   .drop .d { color:var(--muted); font-size:10px; margin-top:2px; }
   .drop a { color:inherit; text-decoration:none; display:block; }
+  .drop .p.up { color:var(--green); }
   .resetbar { margin:0 14px 10px; background:rgba(58,163,255,.12);
               border:1px solid var(--accent); border-radius:10px; padding:8px 12px;
               font-size:12.5px; display:flex; justify-content:space-between;
@@ -167,6 +173,104 @@
   .heat td b { color:var(--accent); }
   .heat td.low b { color:var(--green); } .heat td.hi b { color:var(--yellow); }
   .heat td.na { color:var(--muted); }
+  /* таблица сегментов — 6 колонок: первая уже, цифры компактные */
+  .heat.mx { font-size:10px; }
+  .heat.mx th, .heat.mx td { padding:4px 2px; }
+  .heat.mx th:first-child, .heat.mx td:first-child { width:27%; }
+  /* ---------- инвестиционная аналитика: те же блоки и определения, что в дашборде ---------- */
+  .lead { color:var(--muted); font-size:11.5px; margin:0 0 8px; }
+  /* каждый вывод — карточка с подписью сверху */
+  .aigrid { display:grid; grid-template-columns:1fr; gap:6px; }
+  .ai { display:flex; flex-direction:column; gap:3px; font-size:12.5px; line-height:1.45;
+        padding:9px 11px; min-width:0; background:var(--panel2); border-radius:8px; }
+  .ai .k { color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.4px; font-weight:600; }
+  .ai .k em { font-style:normal; text-transform:none; letter-spacing:.2px; color:var(--accent);
+              font-weight:600; margin-left:6px; }
+  .ai .v { min-width:0; }
+  .ai .v b { color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; }
+  .ai .v .up { color:var(--green); font-weight:600; } .ai .v .dn { color:var(--red); font-weight:600; }
+  .verdict { color:var(--accent); font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .sigrow { padding:6px 0 5px; border-top:1px solid var(--border); font-size:12px; }
+  .sigrow .t { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .sigrow .t b { font-size:12.5px; }
+  .sigrow .dir { flex:0 0 auto; font-size:10.5px; font-weight:600; }
+  .sigrow .dir.buyer { color:var(--green); } .sigrow .dir.seller { color:var(--red); }
+  .sigrow .dir.neu { color:var(--muted); font-weight:400; }
+  .sigrow .x { color:var(--muted); font-size:11.5px; margin-top:1px; }
+  /* ключевые показатели: подпись сверху, значение, пояснение */
+  .ktile span { display:block; line-height:1.35; }
+  .ktile b { margin:2px 0; }
+  /* скринер возможностей */
+  .srow { padding:7px 0; border-bottom:1px solid var(--border); font-size:12px; }
+  .srow:last-child { border-bottom:none; }
+  .srow .top { display:flex; align-items:center; gap:8px; }
+  .srow .sc { flex:0 0 auto; min-width:30px; text-align:center; border-radius:6px; padding:2px 5px;
+              font-size:11px; font-weight:700; font-variant-numeric:tabular-nums;
+              background:rgba(56,193,114,.15); color:var(--green); }
+  .srow .a { flex:1; min-width:0; font-weight:600; display:-webkit-box; -webkit-line-clamp:2;
+             -webkit-box-orient:vertical; overflow:hidden; line-height:1.35; }
+  .srow .a a { color:var(--text); text-decoration:none; }
+  .srow .m { display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:3px; color:var(--muted); font-size:11px;
+             font-variant-numeric:tabular-nums; }
+  .srow .m i { font-style:normal; font-weight:600; color:var(--text); }
+  .srow .m .up { color:var(--green); } .srow .m .dn { color:var(--red); }
+  .srow .warn { margin-top:3px; font-size:10.5px; color:var(--yellow); }
+  .srow .show, .scbtns .show { flex:0 0 auto; font-size:10.5px; cursor:pointer; color:var(--accent);
+                border:1px solid var(--border); border-radius:6px; padding:3px 8px; }
+  /* цена метра × доходность: тап по точке — карточка объекта под картой */
+  .scmap { position:relative; }
+  .scmap svg { width:100%; height:auto; display:block; }
+  .scmap .lg { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; font-size:10px; color:var(--muted); }
+  .scmap .lg i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .scsel { margin-top:8px; padding:8px 10px; background:var(--panel2); border:1px solid var(--accent);
+           border-radius:8px; font-size:12px; line-height:1.45; }
+  .scsel b { display:block; font-size:12.5px; }
+  .scsel .d { color:var(--muted); font-size:11.5px; font-variant-numeric:tabular-nums; }
+  .scbtns { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; align-items:center; }
+  .scbtns a { color:var(--accent); font-size:11.5px; text-decoration:none; border:1px solid var(--border);
+              border-radius:6px; padding:3px 8px; }
+  /* строки-таблицы (арендаторы → доходность): сетка колонок внутри строки */
+  /* сумма колонок < 100%: внутри прокручиваемой панели остаётся запас на промежутки
+     и полосу прокрутки — иначе последняя колонка («Аренда») срезается */
+  .mhead, .mrow { display:grid; grid-template-columns:36% 15.2% 15.2% 15.2% 15.2%; gap:2px; align-items:center; }
+  .mhead { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; padding:0 0 5px; }
+  .mhead span, .mrow span { text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mhead span:first-child, .mrow span:first-child { text-align:left; }
+  .mrow { font-size:11.5px; padding:5px 0; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
+  .mrow:last-child { border-bottom:none; }
+  .mrow.act { cursor:pointer; }
+  .mrow .n { color:var(--accent); font-weight:600; overflow:hidden; text-overflow:ellipsis;
+             white-space:normal; line-height:1.3; }
+  .mrow.on { background: rgba(58,163,255,.13); box-shadow: inset 3px 0 0 var(--accent);
+             padding-left: 7px; margin-left: -4px; border-radius: 4px; }
+  .mrow b { color:var(--text); font-weight:600; }
+  .mrow .src { font-size:9.5px; }
+  .mini { flex:0 0 auto; color:var(--muted); font-size:10.5px; white-space:nowrap;
+          font-variant-numeric:tabular-nums; }
+  .mini i { font-style:normal; color:var(--accent); font-weight:600; }
+  .trow.sm .bar { flex:0 0 72px; }
+  /* история изменения цены за м² */
+  .phhead { font-size:12.5px; margin-top:2px; }
+  .phhead b { color:var(--accent); font-variant-numeric:tabular-nums; }
+  .phhead .up { color:var(--green); } .phhead .dn { color:var(--red); }
+  .ph { position:relative; height:58px; margin:6px 0 0; }
+  .ph svg { width:100%; height:100%; display:block; }
+  .ph i { position:absolute; right:0; width:6px; height:6px; margin:-3px -3px 0 0;
+          background:var(--accent); border-radius:50%; }
+  .wk { display:flex; gap:4px; margin-top:4px; }
+  .wk > div { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .wk .half { height:56px; display:flex; flex-direction:column; align-items:center; }
+  .wk .half.top { justify-content:flex-end; }
+  .wk .half.bot { justify-content:flex-start; border-top:1px solid var(--border); }
+  .wk .half i { display:block; width:64%; max-width:34px; border-radius:3px 3px 0 0; }
+  .wk .half.bot i { border-radius:0 0 3px 3px; }
+  .wk .half.top i { background:var(--green); opacity:.8; }
+  .wk .half.bot i { background:var(--red); opacity:.8; }
+  .wk .v { font-size:9px; line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .wk .v.up { color:var(--green); } .wk .v.dn { color:var(--red); }
+  .wk .v.zero { color:var(--muted); }
+  .wk .lb { font-size:8.5px; color:var(--muted); margin-top:3px; text-align:center;
+            white-space:nowrap; overflow:hidden; }
   /* пароль-гейт */
   #gate { position:fixed; inset:0; background:var(--bg); z-index:50;
           display:flex; flex-direction:column; align-items:center;
@@ -181,6 +285,53 @@
     font-weight:600; cursor:pointer; }
   #gate .err { color:var(--red); font-size:12px; margin-top:10px; min-height:16px; }
   #gate.hide { display:none; }
+  /* ---------- графики (SVG) и итоги: те же классы, что в дашборде ---------- */
+  .chart { width:100%; height:auto; display:block; margin:2px 0 4px; }
+  .chart .ccol { fill:var(--accent); fill-opacity:.82; }
+  .chart .ccol.g { fill:var(--green); } .chart .ccol.y { fill:var(--yellow); }
+  .chart .ccol.r { fill:var(--red); } .chart .ccol.e { fill:#7d93a8; }
+  .chart .cv { fill:var(--text); font-size:9.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .chart .cs { fill:var(--muted); font-size:9px; font-variant-numeric:tabular-nums; }
+  .chart .cl { fill:var(--muted); font-size:9px; }
+  .chart .cbase { stroke:var(--border); }
+  .chart .cref { stroke:var(--accent); stroke-dasharray:3 3; opacity:.75; }
+  /* подпись опорной линии — с обводкой цвета фона: читается поверх столбиков */
+  .chart .creft { paint-order:stroke; stroke:var(--bg); stroke-width:3px; stroke-linejoin:round; }
+  .chart.donut { width:132px; flex:0 0 auto; margin:0; }
+  .donutwrap { display:flex; align-items:center; gap:14px; margin:2px 0 6px; }
+  .donutwrap .lg { display:grid; grid-template-columns:1fr; gap:3px; font-size:11.5px; min-width:0; }
+  .donutwrap .lg span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .donutwrap .lg b { color:var(--text); font-variant-numeric:tabular-nums; }
+  /* два ряда полос (Москва / Подмосковье) */
+  .tb { display:grid; grid-template-columns:auto 1fr 1fr; gap:4px 8px; align-items:center;
+        font-size:11px; font-variant-numeric:tabular-nums; }
+  .tb-h, .tb-r { display:contents; }
+  .tb-h span { color:var(--muted); font-size:9.5px; text-transform:uppercase; letter-spacing:.3px; padding-bottom:2px; }
+  .tb-l { color:var(--muted); font-size:10.5px; padding:2px 0; white-space:nowrap; }
+  .tb-b { position:relative; display:block; height:18px; background:var(--panel); border-radius:5px; overflow:hidden; }
+  .tb-b i { position:absolute; inset:0 auto 0 0; background:var(--accent); opacity:.8; border-radius:5px; }
+  .tb-b.g i { background:var(--green); }
+  .tb-b b { position:relative; display:block; text-align:center; line-height:18px; font-size:10.5px; color:#fff; font-weight:600; }
+  .lgd { white-space:nowrap; }
+  .lgd i, .stacklg i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .stack { display:flex; height:14px; border-radius:5px; overflow:hidden; background:var(--panel); }
+  .stack i { display:block; height:100%; }
+  .stacklg { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:10.5px; color:var(--muted); margin-top:5px; }
+  .stacklg b { color:var(--text); }
+  /* итогы: ключевые цифры, переходы по группам, заголовки групп */
+  .kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin:0 0 8px; }
+  .kpi { background:var(--panel2); border-radius:8px; padding:8px 10px; }
+  .kpi b { display:block; font-size:19px; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .kpi.g b { color:var(--green); } .kpi.y b { color:var(--yellow); }
+  .kpi span { color:var(--muted); font-size:10px; line-height:1.3; display:block; }
+  .sumnav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+  .sumnav span { font-size:11.5px; color:var(--accent); border:1px solid var(--border); border-radius:14px;
+                 padding:4px 11px; }
+  .sumnav span.on { background:rgba(58,163,255,.13); border-color:var(--accent); }
+  .agroup { margin:12px 0 2px; padding-top:10px; border-top:1px solid var(--border);
+            font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase;
+            letter-spacing:.5px; scroll-margin-top:66px; }   /* ниже закреплённого заголовка приложения */
+  .agroup.first { margin-top:4px; padding-top:0; border-top:none; }
 </style>
 </head>
 <body>
@@ -211,6 +362,19 @@
     </select>
   </div>
   <div class="selrow">
+    <select id="fRegion">
+      <option value="">Регион: все</option>
+      <option value="msk">Москва</option>
+      <option value="mo">Подмосковье</option>
+    </select>
+    <select id="fMetro">
+      <option value="">Метро пешком: любое</option>
+      <option value="5">до 5 мин</option>
+      <option value="10">до 10 мин</option>
+      <option value="15">до 15 мин</option>
+    </select>
+  </div>
+  <div class="selrow">
     <select id="fPrice">
       <option value="">Цена: любая</option>
       <option value="0-20">до 20 млн</option>
@@ -225,6 +389,9 @@
       <option value="100-200">100–200 м²</option>
       <option value="200-0">от 200 м²</option>
     </select>
+  </div>
+  <!-- арендатор — на всю ширину: названия сетей длинные, в строю с двумя списками не помещались -->
+  <div class="selrow">
     <select id="fTenant"><option value="">Арендатор: все</option></select>
   </div>
 </div>
@@ -232,6 +399,7 @@
 <div class="ana" id="ana">
   <div class="ana-head" id="anaHead">
     <b>Аналитика</b>
+    <span class="note">панели «по выборке» следуют фильтрам · рынок, сигналы, торг и надёжность — по всей базе · итоги — во вкладке «Сводка»</span>
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
          stroke-width="1.7" stroke-linecap="round">
       <path d="M3 6l5 5 5-5"/>
@@ -239,20 +407,42 @@
   </div>
   <div class="ana-body">
     <div class="atabs" id="atabs"></div>
-    <div class="atabpane" data-pane="overview">
-      <div class="ana-note">Пересчитывается под активные фильтры</div>
-      <div class="atile" id="anaTiles"></div>
-      <div class="atile" id="anaTiles2" style="margin-top:8px"></div>
-      <div class="asec"><h4>Полнота данных по источникам</h4><div id="aComp2"></div></div>
-      <div class="asec"><h4>Топ-15 арендаторов</h4><div class="scroll" id="anaTenants"></div></div>
-      <div class="asec"><h4>Все арендаторы</h4><div class="scroll" id="aTenAll2"></div></div>
-      <div class="asec"><h4>Ценовые сегменты</h4><div id="anaPrice"></div></div>
-      <div class="asec"><h4>Распределение доходности</h4><div id="aYieldHist2"></div></div>
-      <div class="asec"><h4>Источники: сравнительно</h4><div id="aSrcCmp2"></div></div>
-      <div class="asec"><h4>Источники</h4><div id="anaSrc"></div></div>
-    </div>
     <div class="atabpane" data-pane="market">
-      <div class="ana-note">Рынок целиком за последние 30 дней</div>
+      <div class="ana-note">показатели, скринер, карта и матрица — по выборке, следуют фильтрам</div>
+      <div class="asec"><h4>Ключевые показатели</h4><div class="atile ktile" id="aKey"></div></div>
+      <div class="asec"><h4>Скринер возможностей</h4><div id="aScreen"></div></div>
+      <div class="asec"><h4>Цена метра × доходность</h4><div class="scmap" id="aScatter"></div><div id="aScatterSel"></div></div>
+      <div class="asec"><h4>Матрица сегментов: что даёт каждый чек</h4><div id="aSegChart"></div><div id="aMatrix"></div></div>
+      <div class="asec"><h4>Что приносит чек: аренда в месяц по фактической ставке</h4><div id="aRentSeg"></div>
+        <div class="hint" style="margin:8px 0 0">Входной билет: какой чек даёт заданный доход</div><div id="aIncome"></div></div>
+      <div class="asec"><h4>Распределение доходности</h4><div id="aYieldChart"></div><div id="aYieldHist"></div></div>
+    </div>
+    <div class="atabpane" data-pane="prices">
+      <div class="ana-note">по выборке · тап по сегменту — объекты диапазона в списке, повторный тап — снять</div>
+      <div class="asec"><h4>Ценовые сегменты</h4><div id="anaPrice"></div>
+        <div class="hint" style="margin:8px 0 0">Распределение цены метра — сколько объявлений в каждом диапазоне</div><div id="aPpmHist"></div></div>
+      <div class="asec"><h4>Медианная ₽/м² по размеру</h4><div id="aSizeChart"></div><div id="prSize"></div></div>
+      <div class="asec"><h4>Тепловая матрица: площадь × цена → доходность</h4><div id="aHeat2"></div>
+        <div class="hint" style="margin:8px 0 0">Доходность по размеру помещения · объекты с фактической ставкой</div><div id="aSizeYield"></div></div>
+      <div class="asec"><h4>Выбросы и экстремумы</h4>
+        <div class="hint" style="margin:0 0 4px">₽/м² ниже медианы сегмента на 30%+</div><div id="aOut2"></div>
+        <div class="hint" style="margin:8px 0 4px">Экстремумы выборки</div><div id="aExtremes"></div></div>
+    </div>
+    <div class="atabpane" data-pane="geo">
+      <div class="ana-note">по выборке · тап по строке — поиск по станции или городу</div>
+      <div class="asec"><h4>Города: Москва / Подмосковье</h4><div id="aCityChart"></div><div class="scroll" id="geoCity"></div></div>
+      <div class="asec"><h4>Станции с высокой доходностью: ≥5 объектов с фактической ставкой</h4><div id="aMetroYield2"></div></div>
+      <div class="asec"><h4>Топ-20 метро</h4><div class="scroll" id="geoMetro"></div></div>
+      <div class="asec"><h4>Сколько стоит близость к метро</h4><div id="aMetroChart"></div><div id="aMetroDist"></div></div>
+    </div>
+    <div class="atabpane" data-pane="tenants">
+      <div class="ana-note">по выборке · тап по сети — её объекты в списке, повторный тап — снять</div>
+      <div class="asec"><h4>Арендаторы → доходность: топ-15</h4><div id="aTenantsChart"></div><div class="scroll" id="anaTenants"></div></div>
+      <div class="asec"><h4>Концентрация арендаторов</h4><div class="donutwrap" id="aConcChart"></div><div id="dupConc"></div></div>
+      <div class="asec"><h4>Все арендаторы</h4><div class="scroll" id="aTenAll2"></div></div>
+    </div>
+    <div class="atabpane" data-pane="trade">
+      <div class="ana-note">приток, переоценки и дубли — вся база · сниженные цены и залежавшиеся — по выборке</div>
       <div class="asec"><h4>Найдено объектов по дням (дата обнаружения)</h4>
         <div class="days" id="mktDays"></div>
         <div class="flow">
@@ -260,32 +450,33 @@
           <div class="dn"><b id="mktOut">—</b><span>снято за 7 дней</span></div>
           <div><b id="mktNet">—</b><span>чистый приток</span></div>
         </div>
-      </div>
-      <div class="asec"><h4>Свежесть активных объявлений</h4><div id="mktFresh"></div></div>
-      <div class="asec"><h4>Обнаружено за 7 дней по источникам</h4><div id="aSrcNew2"></div></div>
-      <div class="asec"><h4>Залежавшиеся: экспозиция ≥14 дней</h4><div class="scroll" id="aStale2"></div></div>
+        <div class="hint" id="mktDaysHint"></div></div>
+      <div class="asec"><h4>Цена уже снижена — активные объявления выборки</h4><div class="scroll" id="aCutNow"></div></div>
+      <div class="asec"><h4>История изменения цены за м²</h4><div id="aPriceHist"></div></div>
+      <div class="asec"><h4>Изменения за 14 дней (вся база)</h4>
+        <div class="hint" style="margin:0 0 4px">Самые упавшие в цене</div><div id="prDrops"></div>
+        <div class="hint" style="margin:8px 0 4px">Подорожавшие</div><div id="aRises2"></div></div>
+      <div class="asec"><h4>Дубли между брокерами</h4><div class="scroll" id="dupList"></div></div>
+      <div class="asec"><h4>Залежавшиеся объекты: экспозиция ≥14 дней</h4><div class="scroll" id="aStale2"></div></div>
+      <div class="asec"><h4>Приток предложений</h4>
+        <div id="aFlowChart"></div>
+        <div class="hint" style="margin:0 0 4px">Свежесть активных</div><div id="mktFresh"></div>
+        <div class="hint" style="margin:8px 0 4px">Найдено за 7 дней по источникам</div><div id="aSrcNew2"></div></div>
     </div>
-    <div class="atabpane" data-pane="geo">
-      <div class="ana-note">Клик по строке — фильтр этой станции или города</div>
-      <div class="asec"><h4>Топ-20 станций метро</h4><div class="scroll" id="geoMetro"></div></div>
-      <div class="asec"><h4>Станции с высокой доходностью (≥3 объекта)</h4><div id="aMetroYield2"></div></div>
-      <div class="asec"><h4>Города (Москва и МО)</h4><div class="scroll" id="geoCity"></div></div>
+    <div class="atabpane" data-pane="data">
+      <div class="ana-note">что известно точно, что расчётно и где пропуск — что проверять в карточке</div>
+      <div class="asec"><h4>Расхождение заявка/расчёт: топ по |gap|</h4><div id="aGap2"></div></div>
+      <div class="asec"><h4>Полнота данных по источникам</h4><div id="aCompChart"></div><div id="aComp2"></div></div>
+      <div class="asec"><h4>Источники: сравнительная таблица</h4><div id="aSourcesChart"></div><div id="aSrcCmp2"></div></div>
+      <div class="asec"><h4>Источники</h4><div id="anaSrc"></div></div>
+      <div class="asec"><h4>Уникальные объекты и перекрытие источников</h4><div class="donutwrap" id="aUniqueChart"></div><div id="aUnique2"></div></div>
     </div>
-    <div class="atabpane" data-pane="prices">
-      <div class="ana-note">История цен из базы (за 14 дней)</div>
-      <div class="asec"><h4>Самые упавшие в цене</h4><div id="prDrops"></div></div>
-      <div class="asec"><h4>Подорожавшие</h4><div id="aRises2"></div></div>
-      <div class="asec"><h4>Медианная ₽/м² по размеру</h4><div id="prSize"></div></div>
-      <div class="asec"><h4>Сегмент цены → медианная доходность</h4><div id="prMatrix"></div></div>
-      <div class="asec"><h4>Тепловая матрица: площадь × цена</h4><div id="aHeat2"></div></div>
-      <div class="asec"><h4>Выбросы ₽/м² (−30% от медианы)</h4><div id="aOut2"></div></div>
-      <div class="asec"><h4>Расхождение заявка/расчёт</h4><div id="aGap2"></div></div>
-    </div>
-    <div class="atabpane" data-pane="dups">
-      <div class="ana-note">Один объект у разных брокеров — разница цен как аргумент торга</div>
-      <div class="asec"><h4>Уникальные объекты и перекрытие источников</h4><div id="aUnique2"></div></div>
-      <div class="asec"><h4>Дубли с наибольшей разницей цен</h4><div id="dupList"></div></div>
-      <div class="asec"><h4>Концентрация арендаторов</h4><div id="dupConc"></div></div>
+    <div class="atabpane" data-pane="summary">
+      <div class="ana-note">все выводы аналитики числами: что происходит с рынком, где и что покупать, как торговаться и что проверять · выводы без пометки следуют фильтрам</div>
+      <div class="lead" id="aSumLead"></div>
+      <div class="kpis" id="aSumKpi"></div>
+      <div class="sumnav" id="aSumNav"></div>
+      <div class="aigrid" id="aSummary"></div>
     </div>
   </div>
 </div>
@@ -307,17 +498,19 @@ const CHIPS = [
   ["", "Все"], ["new", "🆕 Новые"], ["anchor", "⚓ Якорь"],
   ["tenant", "С арендатором"], ["removed", "Снятые"]
 ];
-let DATA = { listings: [], price_changes: [], generated_at: "", new_cutoff: "" };
+let DATA = { listings: [], price_changes: [], price_history: [], generated_at: "", new_cutoff: "" };
 let state = { chip: "", src: "", yMin: "", q: "", price: "", area: "",
-              tenant: "", seg: null, dup: "" };
+              tenant: "", seg: null, dup: "", region: "", metroMax: "" };
 let shown = 0;
 const PAGE = 30;
 
+// один форматтер на все цифры: toLocaleString на каждую ячейку — главный тормоз перерисовки
+const NF = new Intl.NumberFormat("ru-RU");
+const fmt = v => v == null ? "—" : NF.format(v);
 // единый десятичный разделитель «,» + млрд (раньше 24.12 млрд рисовалось «24120 млн»)
 const fmtM = v => v == null ? "—" : (v >= 1e9 ? (v / 1e9).toFixed(v >= 3e10 ? 0 : 1).replace(".", ",") + " млрд" :
   v >= 1e6 ? (v / 1e6).toFixed(v >= 3e7 ? 0 : 1).replace(".", ",") + " млн" :
-  Math.round(v).toLocaleString("ru-RU") + " ₽");
-const fmt = v => v == null ? "—" : v.toLocaleString("ru-RU");
+  NF.format(Math.round(v)) + " ₽");
 // склонение: plur(3, ["объявление","объявления","объявлений"])
 const plur = (n, [one, few, many]) =>
   n % 10 === 1 && n % 100 !== 11 ? one :
@@ -372,10 +565,12 @@ const pubDate = r => {
   return r.first_seen ? new Date(r.first_seen) : null;
 };
 
+// «05.12 10:58» по Москве. Раньше было «12-05 10:58» (ММ-ДД) — читалось как 12 апреля
 function msk(iso) {
-  if (!iso) return "—";
   const d = inMSK(iso);
-  return d ? d.toISOString().slice(5,16).replace("T"," ") : "—";
+  if (!d) return "—";
+  const s = d.toISOString();
+  return s.slice(8, 10) + "." + s.slice(5, 7) + " " + s.slice(11, 16);
 }
 
 function median(arr) {
@@ -402,8 +597,680 @@ function renderStats() {
     ["y", (avgReal || avgDer || "—") + "%", yLabel],
   ];
   document.getElementById("stats").innerHTML = boxes.map(([c,v,t]) =>
-    `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`).join("");
+    `<div class="stat ${c}"><b>${typeof v === "number" ? fmt(v) : v}</b><span>${t}</span></div>`).join("");
   document.getElementById("upd").textContent = "обновлено " + msk(DATA.generated_at);
+}
+
+// ---------- общие определения инвестиционной аналитики (те же, что в дашборде) ----------
+// «средняя» без 2% крайних значений с каждой стороны: обычное среднее ломается
+// об одну карточку с ошибкой источника (6 м² за 3 млрд ₽ → 583 млн ₽/м²)
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const tmean = a => {
+  if (a.length < 40) return avg(a);
+  const s = [...a].sort((x, y) => x - y), k = Math.floor(s.length * 0.02);
+  return avg(s.slice(k, s.length - k));
+};
+// компактные деньги: 1 016 008 → «1.02 млн», 509 460 → «509 тыс»
+const fmtK = v => v == null ? "—" : (v >= 1e6 ? (v / 1e6).toFixed(2).replace(".", ",") + " млн"
+  : v >= 1e3 ? Math.round(v / 1e3) + " тыс" : Math.round(v));
+// крупные суммы: 777.6e9 → «778 млрд ₽», 1.2e12 → «1,20 трлн ₽»
+const fmtCap = v => v >= 1e12 ? (v / 1e12).toFixed(2).replace(".", ",") + " трлн ₽"
+  : v >= 1e9 ? fmt(Math.round(v / 1e9)) + " млрд ₽" : fmtM(v);
+const fmtArea = v => v >= 1000 ? fmt(Math.round(v / 100) / 10) + " тыс. м²" : Math.round(v) + " м²";
+const fmtAreaBig = v => v >= 1e6 ? (v/1e6).toFixed(2).replace(".", ",") + " млн м²" : fmtArea(v);
+// Фактическая ставка аренды — из карточки источника. Выведенная из заявленной
+// продавцом окупаемости (rent_derived) — допущение продавца: во всех
+// «доходностях» аналитики участвует только фактическая, иначе цена продавца
+// выдаётся за рынок.
+const isReal = r => r.rent_month > 0 && !r.rent_derived;
+// уникальные объекты выборки: одно объявление на объект — самое полное
+// (цена, площадь, фактическая ставка), как «мастер» в objects.py
+const pickObj = arr => {
+  const m = new Map();
+  arr.forEach(r => {
+    const k = r.object_id != null ? "o" + r.object_id : "l" + r.id;
+    const sc = (r.price > 0 ? 3 : 0) + (r.area > 0 ? 2 : 0) + (isReal(r) ? 4 : r.rent_month > 0 ? 2 : 0);
+    const cur = m.get(k);
+    if (!cur || sc > cur[0] || (sc === cur[0] && (r.last_seen || "") > (cur[1].last_seen || "")))
+      m.set(k, [sc, r]);
+  });
+  return [...m.values()].map(x => x[1]);
+};
+// Москва / Подмосковье — по городу из адреса (publish_site.parse_city)
+const isMsk = r => r.city === "Москва";
+// крупные ценовые сегменты: в них медианы устойчивы даже по фактической ставке
+const SEG6 = [["до 20 млн", 0, 20], ["20–50 млн", 20, 50], ["50–100 млн", 50, 100],
+              ["100–200 млн", 100, 200], ["200–500 млн", 200, 500], ["от 500 млн", 500, Infinity]];
+// широкая сетка чеков (4 диапазона): в узких медиана цены метра шумит
+const SEG4 = [["до 20 млн", 0, 20], ["20–50 млн", 20, 50], ["50–100 млн", 50, 100], ["от 100 млн", 100, Infinity]];
+const inSeg = (r, sg) => r.price != null && r.price >= sg[1] * 1e6 &&
+  (sg[2] === Infinity || r.price < sg[2] * 1e6);
+const segOf = (r, ladder) => ladder.find(sg => inSeg(r, sg));
+// квартиль (q = 0.25, 0.75 …), число с одним знаком «9,2», «+2,3 п.п.»
+const qtile = (a, q) => {
+  if (!a.length) return null;
+  const s = [...a].sort((x, y) => x - y);
+  return s[Math.min(s.length - 1, Math.floor(s.length * q))];
+};
+const f1 = v => v == null ? "—" : v.toFixed(1).replace(".", ",");
+const pctTxt = v => v == null ? "—" :
+  (Math.abs(v) < 0.05 ? "" : v > 0 ? "+" : "−") + Math.abs(v).toFixed(1).replace(".", ",") + "%";
+// разница без знака, когда округляется до нуля: «−0,0 п.п.» — не разница
+const ppTxt = v => v == null ? "—" : (Math.abs(v) < 0.05 ? "" : v > 0 ? "+" : "−") + f1(Math.abs(v)) + " п.п.";
+// nAnn, nObj, gen, rub, years, share, YIELD_HIGH — в shared.js (общие с дашбордом)
+const link = (r, text, cls) =>
+  `<a href="${esc(r.url || "#")}" target="_blank" rel="noopener" style="color:var(${cls || "--accent"});text-decoration:none">${text}</a>`;
+// линия медианной цены метра строится с этой даты: до неё расширяли источники,
+// и медиана прыгала из-за смены состава базы, а не из-за цен
+const LEVEL_START = "2026-11-26";
+// ведро даты по Москве: день, понедельник недели или месяц
+const bucketKey = (iso, mode) => {
+  const d = new Date(new Date(iso).getTime() + MSK_H * 3600e3);
+  if (mode === "month") return d.toISOString().slice(0, 7);
+  if (mode === "week")
+    return new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+  return d.toISOString().slice(0, 10);
+};
+// все вёдра от from до to включительно (заданы в том же режиме)
+const bucketRange = (from, to, mode) => {
+  const out = [];
+  if (mode === "month") {
+    let [y, m] = from.split("-").map(Number);
+    const [ty, tm] = to.split("-").map(Number);
+    while (y < ty || (y === ty && m <= tm)) {
+      out.push(y + "-" + String(m).padStart(2, "0"));
+      if (++m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+  const step = mode === "week" ? 7 : 1;
+  for (let t = Date.parse(from); t <= Date.parse(to); t += step * 864e5)
+    out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+};
+const ruDate = iso => iso.slice(8, 10) + "." + iso.slice(5, 7);
+function hhIndex(act) {
+  const tmap = {};
+  act.forEach(r => { if (r.tenant) tmap[r.tenant] = (tmap[r.tenant] || 0) + 1; });
+  const withT = Object.values(tmap).reduce((a, b) => a + b, 0);
+  if (!withT) return "—";
+  const hhi = Object.values(tmap).reduce((a, n) => a + (n / withT * 100) ** 2, 0);
+  return Math.round(hhi) + " (шкала 0–10000)";
+}
+// text — подпись в столбике, если она не число (например «165%»); n — длина столбика
+const barRow = (name, n, max, cls, attrs, text) =>
+  `<div class="trow ${cls || ""}" ${attrs || ""}>
+     <div class="name">${esc(name)}</div>
+     <div class="bar ${(cls || "").includes("m") ? "m" : ""}"><i style="width:${Math.round(n / max * 100)}%"></i><span>${text != null ? text : fmt(n)}</span></div>
+   </div>`;
+
+// ---------- итоги и графики: общие определения дашборда и приложения ----------
+const YIELD_HIGH = 15;      // выше — нетипично для стрит-ритейла: ставку проверять
+const nAnn = n => fmt(n) + " " + plur(n, ["объявление", "объявления", "объявлений"]);
+const nObj = n => fmt(n) + " " + plur(n, ["объект", "объекта", "объектов"]);
+const gen = n => plur(n, ["объявления", "объявлений", "объявлений"]);   // «снизили цены у 189 объявлений»
+const rub = v => v == null ? "—" : fmt(Math.round(v)) + " ₽";
+const years = v => v == null ? "—" : v.toFixed(1).replace(".", ",") + " лет";
+const share = n => Math.round(n * 100) + "%";
+// аренда в месяц: «124 тыс ₽», для крупных — «6,7 млн ₽»
+const rentK = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace(".", ",") + " млн ₽" : Math.round(v / 1e3) + " тыс ₽";
+// короткие подписи чеков для осей графиков
+const SEGL = { "до 20 млн": "до 20", "20–50 млн": "20–50", "50–100 млн": "50–100", "100–200 млн": "100–200",
+               "200–500 млн": "200–500", "от 500 млн": "от 500" };
+const PAL = ["#3aa3ff", "#38c172", "#ffb833", "#a78bfa", "#ff7ab6", "#7d93a8"];
+// размеры помещения — для «лучших связок» и графика
+const SZB = [["до 50 м²", 0, 50], ["50–100 м²", 50, 100], ["100–200 м²", 100, 200], ["200–500 м²", 200, 500], ["от 500 м²", 500, Infinity]];
+const sizeBucketOf = r => SZB.find(sg => r.area != null && r.area >= sg[1] && (sg[2] === Infinity || r.area < sg[2]));
+const realYield = arr => arr.filter(r => isReal(r) && r.yield_pct > 0);
+// подпись на графике: тысячи без единицы (единица — в подписи оси), миллионы — «1,2 млн»
+const nth = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace(".", ",") + " млн" : v >= 1e3 ? String(Math.round(v / 1e3)) : String(Math.round(v));
+const svgT = (x, y, cls, txt, anchor) =>
+  `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}"${anchor ? ` text-anchor="${anchor}"` : ""}>${txt}</text>`;
+const svgWrap = (inner, W, H, title, cls) =>
+  `<svg class="chart ${cls || ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title || "график")}">${inner}</svg>`;
+
+// Столбики. rows = [{l: подпись (строка или массив строк), v: значение, t: текст над столбиком,
+// s: вторая строка над столбиком, c: цвет: g / y / r / e}]; opt = {W, H, title, min: начало шкалы,
+// minTxt: подпись начала шкалы, ref: опорная линия, refTxt: её подпись}
+function chartCols(rows, opt) {
+  opt = opt || {};
+  if (!rows.length) return "";
+  const W = opt.W || 340, H = opt.H || 170, ML = 6, MR = 6, MT = opt.ref != null ? 28 : 22;
+  const lines = Math.max(...rows.map(r => (Array.isArray(r.l) ? r.l.length : 1)));
+  const MB = 13 + lines * 10, base = H - MB, top = MT;
+  const lo = opt.min != null ? opt.min : 0;
+  const max = Math.max(lo, ...rows.map(r => r.v || 0)) * 1.02;
+  const n = rows.length, gap = Math.min(8, (W - ML - MR) / n * 0.22);
+  const cw = (W - ML - MR) - gap * (n - 1) > 0 ? ((W - ML - MR) - gap * (n - 1)) / n : (W - ML - MR) / n;
+  // тесные столбики (17 диапазонов на 340 единиц): подпись — через один, крайний — всегда
+  const every = (W - ML - MR) / n < 25 ? 2 : 1;
+  const Y = v => base - (v - lo) / Math.max(1e-9, max - lo) * (base - top);
+  let h = `<line x1="${ML}" y1="${base}" x2="${W - MR}" y2="${base}" class="cbase"/>`;
+  rows.forEach((r, i) => {
+    const x = ML + i * (cw + gap), cx = x + cw / 2, v = r.v || 0, yv = Y(Math.max(v, lo));
+    if (v > lo) {
+      h += `<rect x="${x.toFixed(1)}" y="${yv.toFixed(1)}" width="${cw.toFixed(1)}" height="${(base - yv).toFixed(1)}" rx="2" class="ccol ${r.c || ""}"/>`;
+      if (r.t != null) h += svgT(cx, yv - 4, "cv", r.t, "middle");
+      if (r.s != null) h += svgT(cx, yv - 13, "cs", r.s, "middle");
+    }
+    if (i % every === 0 || i === n - 1)
+      (Array.isArray(r.l) ? r.l : [r.l]).forEach((line, j) => { h += svgT(cx, base + 11 + j * 10, "cl", line, "middle"); });
+  });
+  if (lo > 0) h += svgT(ML, 9, "cl", opt.minTxt || ("шкала от " + lo));
+  if (opt.ref != null && opt.ref > lo) {
+    const y = Y(opt.ref);
+    h += `<line x1="${ML}" y1="${y.toFixed(1)}" x2="${W - MR}" y2="${y.toFixed(1)}" class="cref"/>` + svgT(W - MR, y - 3, "cl creft", opt.refTxt, "end");
+  }
+  return svgWrap(h, W, H, opt.title);
+}
+
+// Два ряда полосами на одну подпись (Москва / Подмосковье): rows = [{l, a, b}],
+// a/b = {v, t} или null — в HTML, а не в SVG: подписи значений не наезжают друг на друга
+function chartBars2(rows, opt) {
+  opt = opt || {};
+  if (!rows.length) return "";
+  const max = Math.max(1, ...rows.map(r => Math.max(r.a ? r.a.v : 0, r.b ? r.b.v : 0)));
+  const bar = (s, cls) => s
+    ? `<span class="tb-b ${cls || ""}"><i style="width:${Math.max(1.5, s.v / max * 100).toFixed(1)}%"></i><b>${s.t != null ? s.t : ""}</b></span>`
+    : `<span class="tb-b"><i style="width:0"></i><b>—</b></span>`;
+  return `<div class="tb"><div class="tb-h"><span>${opt.lTitle || ""}</span><span>${opt.aTitle || ""}</span><span>${opt.bTitle || ""}</span></div>` +
+    rows.map(r => `<div class="tb-r"><span class="tb-l">${Array.isArray(r.l) ? r.l.join("<br>") : r.l}</span>${bar(r.a, "")}${bar(r.b, "g")}</div>`).join("") +
+    `</div>`;
+}
+
+// Горизонтальные полосы: rows = [{l, v, t, c}] — например, цена метра по городам.
+// opt.min — начало шкалы (для близких значений), иначе от нуля
+function chartHBars(rows, opt) {
+  opt = opt || {};
+  if (!rows.length) return "";
+  const W = opt.W || 340, LH = opt.LH || 17, ML = opt.ML || 104, MR = opt.MR || 58, H = rows.length * LH + 2;
+  const lo = opt.min != null ? opt.min : 0;
+  const max = Math.max(lo + 1e-9, ...rows.map(r => r.v)) * 1.02;
+  let h = "";
+  rows.forEach((r, i) => {
+    const y = i * LH, w = (Math.max(r.v, lo) - lo) / (max - lo) * (W - ML - MR);
+    h += svgT(ML - 6, y + 12, "cl", r.l, "end") +
+      `<rect x="${ML}" y="${y + 3}" width="${Math.max(1, w).toFixed(1)}" height="10" rx="2" class="ccol ${r.c || ""}"/>` +
+      svgT(W - MR + 5, y + 12, "cv", r.t);
+  });
+  return svgWrap(h, W, H, opt.title);
+}
+
+// Кольцо: rows = [{l, v: доля в %, c: цвет}] — подписи выносятся в легенду рядом
+function chartDonut(rows, opt) {
+  opt = opt || {};
+  const S = opt.S || 116, rr = 45, cc = 2 * Math.PI * rr;
+  let off = 0, h = "";
+  rows.forEach(z => {
+    if (!(z.v > 0)) return;
+    const len = z.v / 100 * cc;
+    h += `<circle cx="${S / 2}" cy="${S / 2}" r="${rr}" fill="none" stroke="${z.c}" stroke-width="13" stroke-dasharray="${len.toFixed(2)} ${(cc - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${S / 2} ${S / 2})"/>`;
+    off += len;
+  });
+  return svgWrap(h + `<text x="${S / 2}" y="${S / 2 + 4}" text-anchor="middle" class="cv" style="font-size:11px">${opt.center || ""}</text>`, S, S, opt.title, "donut");
+}
+
+// Приток и отток: rows = [{l, up, dn}] — вверх зелёным (найдено), вниз красным (снято)
+function chartFlow(rows, opt) {
+  opt = opt || {};
+  if (!rows.length) return "";
+  const W = opt.W || 340, H = opt.H || 150, ML = 6, MR = 6, MT = 18, MB = 20;
+  const mid = MT + (H - MT - MB) / 2, max = Math.max(1, ...rows.map(r => Math.max(r.up, r.dn))) * 1.05;
+  const n = rows.length, gap = Math.min(6, (W - ML - MR) / n * 0.2), cw = (W - ML - MR - gap * (n - 1)) / n;
+  let h = `<line x1="${ML}" y1="${mid}" x2="${W - MR}" y2="${mid}" class="cbase"/>`;
+  rows.forEach((r, i) => {
+    const x = ML + i * (cw + gap), cx = x + cw / 2;
+    const uh = r.up / max * (mid - MT), dh = r.dn / max * (mid - MT);
+    if (uh) h += `<rect x="${x.toFixed(1)}" y="${(mid - uh).toFixed(1)}" width="${cw.toFixed(1)}" height="${uh.toFixed(1)}" rx="1.5" class="ccol g"/>`;
+    if (dh) h += `<rect x="${x.toFixed(1)}" y="${mid.toFixed(1)}" width="${cw.toFixed(1)}" height="${dh.toFixed(1)}" rx="1.5" class="ccol r"/>`;
+    if (r.up && cw >= 20) h += svgT(cx, mid - uh - 3, "cv", fmt(r.up), "middle");
+    if (r.dn && cw >= 20) h += svgT(cx, mid + dh + 9, "cv", fmt(r.dn), "middle");
+    if (i % (opt.every || 1) === 0) h += svgT(i === 0 ? x : i === n - 1 ? x + cw : cx, H - 5, "cl", r.l,
+      i === 0 ? "start" : i === n - 1 ? "end" : "middle");
+  });
+  return svgWrap(h, W, H, opt.title);
+}
+
+// Сплошная полоса долей: rows = [{l, v, c}] — например, объём рынка по чекам
+function chartStack(rows) {
+  const vis = rows.filter(r => r.v > 0);
+  const tot = vis.reduce((a, r) => a + r.v, 0) || 1;
+  return `<div class="stack">${vis.map(r => `<i style="width:${(r.v / tot * 100).toFixed(2)}%;background:${r.c}" title="${esc(r.l)}: ${fmtCap(r.v)} (${Math.round(r.v / tot * 100)}%)"></i>`).join("")}</div>` +
+    `<div class="stacklg">${vis.map(r => `<span><i style="background:${r.c}"></i>${esc(r.l)} <b>${Math.round(r.v / tot * 100)}%</b></span>`).join("")}</div>`;
+}
+
+// ₽/м² и доходность по размерам с шагом 50 м² (та же сетка, что в таблице размеров)
+function sizeRowsOf(sel) {
+  const sizeB = [[0, 50], [50, 100], [100, 150], [150, 200], [200, 250], [250, 300], [300, Infinity]];
+  const sLabel = ([a, b]) => a === 0 ? "до " + b + " м²" : (b === Infinity ? "от " + a + " м²" : a + "–" + b + " м²");
+  return sizeB.map(([a, b]) => {
+    const arr = sel.filter(r => r.area != null && r.area >= a && (b === Infinity || r.area < b));
+    const ry = realYield(arr), ok = ry.length >= 3;
+    return { label: sLabel([a, b]), n: arr.length,
+             ppm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)),
+             mp: median(arr.filter(r => r.price > 0).map(r => r.price)),
+             my: ok ? median(ry.map(r => r.yield_pct)) : null,
+             ny: ry.length,
+             pb: ok ? median(ry.filter(r => r.payback_years > 0).map(r => r.payback_years)) : null,
+             rm: ok ? median(ry.filter(r => r.area > 0).map(r => r.rent_month / r.area)) : null };
+  });
+}
+
+// Сигналы рынка (вся база): четыре независимых признака того, в чью пользу
+// смещён рынок. Каждый направлен «в пользу покупателя» (+1) или «в пользу
+// продавца» (−1) только при заметном отклонении, иначе нейтрален; итог
+// выводится, лишь когда не менее трёх сигналов смотрят в одну сторону.
+function marketSignals(B) {
+  const sig = [
+    ["Приток предложений", B.flowPct > 1 ? 1 : B.flowPct < -1 ? -1 : 0,
+      `за 7 дней ${B.net >= 0 ? "+" : "−"}${fmt(Math.abs(B.net))} (${pctTxt(B.flowPct)})`],
+    ["Переоценки", B.cutShare == null ? 0 : B.cutShare > 60 ? 1 : B.cutShare < 40 ? -1 : 0,
+      B.dnAll.length + B.upAll.length
+        ? `снизили ${fmt(B.dnAll.length)} (медиана ${pctTxt(median(B.dnAll))}), повысили ${fmt(B.upAll.length)} (${pctTxt(median(B.upAll))})`
+        : "переоценок пока нет"],
+    ["Глубина скидки", B.cutAllMed == null ? 0 : B.cutAllMed >= 5 ? 1 : 0,
+      B.cutAll.length ? `у ${fmt(B.cutAll.length)} ${gen(B.cutAll.length)} цена уже снижена, медиана ${pctTxt(-B.cutAllMed)}` : "сниженных цен пока нет"],
+    ["Цена метра", B.level.length > 1 ? (B.lvlChg <= -0.5 ? 1 : B.lvlChg >= 0.5 ? -1 : 0) : 0,
+      B.level.length > 1 ? `${pctTxt(B.lvlChg)} с ${ruDate(B.level[0][0])}` : `наблюдение идёт с ${ruDate(LEVEL_START)} — мало данных`],
+  ];
+  const proBuyer = sig.filter(s => s[1] > 0).length, proSeller = sig.filter(s => s[1] < 0).length;
+  return { sig, proBuyer, proSeller,
+           verdict: proBuyer >= 3 ? "смещение в пользу покупателя" : proSeller >= 3 ? "смещение в пользу продавца" : "без выраженного смещения" };
+}
+
+// Глубокие параметры для решений (по выборке c и всей базе B). Считаются из
+// уникальных объектов с фактической ставкой — только по ним известен настоящий
+// доход. Пороги (не менее 10–15 объектов в ячейке) — чтобы медиана говорила о
+// рынке, а не о двух–трёх продавцах.
+function extraMetrics(c, B) {
+  const x = {};
+  const objs = c.objs, sel = c.sel;
+  const realO = objs.filter(r => isReal(r) && r.yield_pct > 0 && r.price > 0);
+  // входной билет: какой чек нужен на заданный месячный доход (тыс ₽/мес)
+  x.income = [100, 200, 300, 500].map(t => {
+    const arr = realO.filter(r => r.rent_month >= t * 1000);
+    const pr = arr.map(r => r.price).sort((a, b) => a - b);
+    return { t, n: arr.length, med: median(pr), q25: qtile(pr, 0.25), y: median(arr.map(r => r.yield_pct)),
+             msk: arr.filter(isMsk).length };
+  });
+  // аренда в месяц по чекам — вся выборка, Москва и Подмосковье (не менее 10 объектов)
+  const rentOf = arr => arr.length >= 10 ? { n: arr.length, rent: median(arr.map(r => r.rent_month)), y: median(arr.map(r => r.yield_pct)) } : null;
+  x.rentSeg = SEG6.map(sg => {
+    const arr = realO.filter(r => inSeg(r, sg));
+    return { sg, all: rentOf(arr), msk: rentOf(arr.filter(isMsk)), mo: rentOf(arr.filter(r => !isMsk(r))) };
+  });
+  // карта: сколько объектов одновременно дешевле рынка по метру и доходнее рынка
+  const P = c.cand.map(z => z.r);
+  x.P = P;
+  if (P.length >= 3) {
+    x.quadX = median(P.map(r => r.price_per_m2)); x.quadY = median(P.map(r => r.yield_pct));
+    x.quad = P.filter(r => r.price_per_m2 < x.quadX && r.yield_pct > x.quadY);
+  } else x.quad = null;
+  // доли по доходности
+  x.y10 = c.yAll.filter(v => v >= 10).length;
+  x.y12 = c.yAll.filter(v => v >= 12).length;
+  // связки «регион × размер»: где доходность выше рынка при метре дешевле рынка
+  const y0 = median(c.yAll), p0 = median(sel.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2));
+  x.yBase = y0; x.ppmBase = p0;
+  const cell = arr => arr.length >= 15 ? { n: arr.length, y: median(arr.map(r => r.yield_pct)),
+    ppm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)), price: median(arr.map(r => r.price)) } : null;
+  x.cells = [];
+  if (y0 != null && p0 != null) [["Москва", "msk"], ["Подмосковье", "mo"]].forEach(([name, reg]) => SZB.forEach(sz => {
+    const st = cell(realO.filter(r => (isMsk(r) ? "msk" : "mo") === reg && sizeBucketOf(r) === sz));
+    if (st && st.ppm > 0) x.cells.push(Object.assign({ name: name + " × " + sz[0] }, st));
+  }));
+  const good = x.cells.filter(cl => cl.y >= y0 + 0.5 && cl.ppm <= p0 * 0.9).sort((a, b) => b.y - a.y);
+  const bad = x.cells.filter(cl => cl.y <= y0 - 0.5 && cl.ppm >= p0 * 1.1).sort((a, b) => a.y - b.y);
+  x.goodCells = good.slice(0, 3); x.badCells = bad.slice(0, 2);
+  // заявленная доходность (ставка выведена из окупаемости, названной продавцом)
+  // против фактической — насколько заявленное выше того, что выходит по реальной
+  // аренде; по объявлениям всей базы. Снятие объявлений для «ликвидности» не
+  // используем: в базе оно идёт пакетами в дни сбора (пауза или сбой источника)
+  const now = Date.now();
+  const yOf = f => B.act.filter(r => r.yield_pct > 0 && f(r)).map(r => r.yield_pct);
+  x.der = { n: yOf(r => r.rent_derived).length, y: median(yOf(r => r.rent_derived)), real: median(yOf(isReal)) };
+  const big = r => r.price >= 500e6, derB = yOf(r => r.rent_derived && big(r)), relB = yOf(r => isReal(r) && big(r));
+  x.derBig = derB.length >= 15 && relB.length >= 15 ? { n: derB.length, y: median(derB), real: median(relB) } : null;
+  // заявленное против расчётного: сравнимы только объявления, где продавец назвал
+  // доходность или окупаемость, а ставка известна
+  const gaps = B.act.filter(r => r.yield_gap_pp != null).map(r => r.yield_gap_pp);
+  x.gapN = gaps.length;
+  x.gap1 = gaps.filter(g => Math.abs(g) > 1).length;
+  // структура объёма по чекам (уникальные объекты без ошибочных цен)
+  x.volSeg = SEG6.map(sg => ({ sg, n: 0, v: 0 }));
+  objs.filter(r => r.price > 0 && !B.isJunkPrice(r)).forEach(r => {
+    const sg = segOf(r, SEG6);
+    if (sg) { const z = x.volSeg.find(w => w.sg === sg); z.n++; z.v += r.price; }
+  });
+  x.volTotal = x.volSeg.reduce((a, z) => a + z.v, 0);
+  // эффект размера: метр в маленьких помещениях против больших
+  x.sizeRows = sizeRowsOf(sel);
+  x.sizePrem = x.sizeRows[0].ppm != null && x.sizeRows[6].ppm != null ? (x.sizeRows[0].ppm / x.sizeRows[6].ppm - 1) * 100 : null;
+  // города вне Москвы (не менее 30 объявлений и 10 с фактической ставкой)
+  const ct = c.cities.filter(v => v.n >= 30 && v.y != null && v.ppm != null);
+  x.cityYield = ct.length ? ct.reduce((a, v) => v.y > a.y ? v : a) : null;
+  x.cityCheap = ct.length ? ct.reduce((a, v) => v.ppm < a.ppm ? v : a) : null;
+  // сети из топ-15 по числу объявлений (не менее 10 с фактической ставкой)
+  const tst = arr => { const ry = realYield(arr); return { n: ry.length, y: ry.length >= 10 ? median(ry.map(r => r.yield_pct)) : null }; };
+  const t15 = c.tAll.slice(0, 15).map(([t]) => Object.assign({ t }, tst(c.tmap[t]))).filter(z => z.y != null);
+  x.tBest = t15.length ? t15.reduce((a, v) => v.y > a.y ? v : a) : null;
+  x.tWorst = t15.length > 1 ? t15.reduce((a, v) => v.y < a.y ? v : a) : null;
+  // арендаторы всей базы: топ-5 и доля без арендатора — для кольца концентрации
+  const amap = {};
+  B.act.forEach(r => { if (r.tenant) amap[r.tenant] = (amap[r.tenant] || 0) + 1; });
+  const rank = Object.entries(amap).sort((a, b) => b[1] - a[1]);
+  x.top5 = rank.slice(0, 5);
+  x.withT = rank.reduce((a, [, n]) => a + n, 0);
+  // приток и отток по неделям: от первой недели с найденными (без пополнения базы)
+  // до текущей; если недель больше 12 — ведро в 4 недели. Последнее ведро неполное.
+  // Метки времени — один раз на объявление: иначе каждая неделя заново разбирает
+  // даты всех объявлений базы.
+  const tsOf = iso => { const t = Date.parse(iso); return isNaN(t) ? null : t; };
+  const found = [], gone = [];
+  B.all.forEach(r => {
+    if (!r.backfill && r.first_seen) { const t = tsOf(r.first_seen); if (t != null) found.push(t); }
+    if (r.status === "removed" && r.removed_at) { const t = tsOf(r.removed_at); if (t != null) gone.push(t); }
+  });
+  const firstT = found.length ? found.reduce((m, t) => t < m ? t : m) : null;
+  x.flow = [];
+  if (firstT != null && now > firstT) {
+    const wk = (now - firstT) / (7 * 864e5) > 12 ? 28 * 864e5 : 7 * 864e5;
+    const cnt = Math.min(12, Math.ceil((now - firstT) / wk));
+    const inW = (arr, a, b) => { let n = 0; for (let i = 0; i < arr.length; i++) if (arr[i] >= a && arr[i] < b) n++; return n; };
+    for (let k = cnt - 1; k >= 0; k--) {
+      const b = now - k * wk, a = b - wk;
+      x.flow.push({ l: ruDate(mskDay(new Date(a).toISOString())), up: inW(found, a, b), dn: inW(gone, a, b) });
+    }
+  }
+  return x;
+}
+
+// Данные для графиков — из уже посчитанных величин панелей (цифры совпадают с таблицами)
+function chartRows(x, c, B) {
+  const R = {};
+  const best = m => c.yBest != null && m.y === c.yBest ? "g" : c.yWorst != null && m.y === c.yWorst ? "y" : "";
+  R.segYield = c.mRows.filter(m => m.y != null).map(m => ({ l: [SEGL[m.sg[0]], fmt(m.ny) + " об."], v: m.y, t: f1(m.y) + "%", c: best(m) }));
+  R.rentSeg = x.rentSeg.filter(z => z.all).map(z => ({ l: [SEGL[z.sg[0]], "чек, млн ₽"],
+    a: z.msk ? { v: z.msk.rent, t: nth(z.msk.rent) } : null, b: z.mo ? { v: z.mo.rent, t: nth(z.mo.rent) } : null }));
+  R.sizePpm = x.sizeRows.filter(s => s.ppm != null).map((s, i) => ({ l: s.label.replace(" м²", ""), v: s.ppm, t: fmtK(s.ppm), c: i === 0 ? "y" : "" }));
+  // распределение цены метра: вёдра с растущим шагом (метр различается в десятки раз)
+  const pp = c.sel.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2);
+  const edges = [100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2500].map(v => v * 1000);
+  const lab = ["≤100", "150", "200", "250", "300", "400", "500", "750", "1000", "1500", "2500", "2500+"];
+  const cnt = [];
+  let prev = 0;
+  edges.forEach(e => { cnt.push(pp.filter(v => v >= prev && v < e).length); prev = e; });
+  cnt.push(pp.filter(v => v >= prev).length);
+  R.ppmMed = median(pp);
+  R.ppmN = pp.length;
+  // ведро, в которое попадает медиана, — зелёным (опорная линия на оси счёта бессмысленна)
+  const medIdx = R.ppmMed == null ? -1 : cnt.findIndex((n, i) => i === edges.length ? R.ppmMed >= prev : R.ppmMed < edges[i]);
+  R.ppmHist = cnt.map((n, i) => ({ l: lab[i], v: n, t: n ? fmt(n) : null, c: i === medIdx ? "g" : "" }));
+  R.metro = c.wdRows.filter(w => w.ppm != null).map(w => ({ l: w.t.replace(" мин", ""), v: w.ppm, t: fmtK(w.ppm), s: w.y != null ? f1(w.y) + "%" : null }));
+  R.cityPpm = [{ c: "Москва", n: c.regs[0][1].n, ppm: c.regs[0][1].ppm }]
+    .concat(c.cities.filter(v => v.n >= 15))
+    .filter(v => v.ppm != null).sort((a, b) => b.ppm - a.ppm).slice(0, 12)
+    .map(v => ({ l: esc(v.c.length > 14 ? v.c.slice(0, 13) + "…" : v.c), v: v.ppm, t: fmtK(v.ppm), c: v.c === "Москва" ? "g" : "" }));
+  R.tenantYield = c.tAll.slice(0, 10).map(([t]) => {
+    const ry = realYield(c.tmap[t]);
+    return { t, n: ry.length, y: ry.length >= 3 ? median(ry.map(r => r.yield_pct)) : null };
+  }).filter(z => z.y != null).map(z => ({ l: esc(z.t.length > 14 ? z.t.slice(0, 13) + "…" : z.t), v: z.y, t: f1(z.y) + "% · " + fmt(z.n) }));
+  // распределение фактической доходности с шагом 1 п.п.
+  const ys = c.yAll;
+  R.yieldHist = [];
+  if (ys.length) {
+    const lo = Math.max(2, Math.floor(Math.min(...ys))), hi = Math.min(18, Math.floor(Math.max(...ys)) + 1);
+    for (let b = lo; b < hi; b++) R.yieldHist.push({ l: b + "–" + (b + 1), v: ys.filter(v => v >= b && v < b + 1).length });
+    R.yieldHist.push({ l: hi + "+", v: ys.filter(v => v >= hi).length });
+    R.yieldHist.forEach(z => { z.t = z.v ? fmt(z.v) : null; });
+    R.yieldLo = lo;
+  }
+  const total = B.act.length || 1, top5n = x.top5.reduce((a, [, n]) => a + n, 0);
+  R.conc = x.top5.map(([t, n], i) => ({ l: "⚓ " + t, v: n / total * 100, c: PAL[i] }))
+    .concat([{ l: "Другие сети/бренды", v: (x.withT - top5n) / total * 100, c: "#7d93a8" },
+             { l: "Без арендатора", v: (B.act.length - x.withT) / total * 100, c: "#33475b" }]);
+  R.concTop = top5n / total * 100;
+  R.volSeg = x.volSeg.map((z, i) => ({ l: z.sg[0], v: z.v, c: PAL[i] }));
+  // надёжность данных: заполненность полос по источникам, метр по источникам,
+  // уникальные объекты по числу источников
+  R.comp = (c.compRows || []).map(v => ({ l: esc(v.s), v: (v.price + v.area + v.rent + v.metro + v.tenant) / 5, t: Math.round((v.price + v.area + v.rent + v.metro + v.tenant) / 5) + "%" }));
+  R.srcPpm = (c.srcTable || []).filter(v => v.medPpm > 0).map(v => ({ l: esc(v.s), v: v.medPpm, t: fmtK(v.medPpm) }));
+  const u = c.uStats, srcL = { 1: "в 1 источнике", 2: "в 2 источниках", 3: "в 3 источниках", 4: "в 4+ источниках" };
+  R.unique = u && u.unique ? Object.keys(u.clusters_by_sources || {}).map(Number).sort((a, b) => a - b)
+    .map(k => ({ l: srcL[k] || String(k), v: u.clusters_by_sources[k] / u.unique * 100, c: PAL[k - 1] || PAL[5] })) : [];
+  R.uniqueN = u ? u.unique : 0;
+  // доходность по размеру помещения (медиана по фактической ставке, над столбиком —
+  // число таких объектов) — рядом с тепловой матрицей «площадь × цена»
+  R.sizeYield = x.sizeRows.filter(s => s.my != null).map(s => ({ l: s.label.replace(" м²", ""), v: s.my, t: f1(s.my) + "%", s: fmt(s.ny) }));
+  return R;
+}
+
+// Входной билет: какой чек нужен на заданный месячный доход — таблица
+function incomeTable(x) {
+  const rows = x.income.filter(z => z.n);
+  if (!rows.length) return "";
+  return `<table class="heat"><tr><th>Доход от, тыс ₽/мес</th><th>Объектов</th><th>Чек, медиана</th><th>Четверть дешёвых — до</th><th>Доходность</th></tr>` +
+    rows.map(z => `<tr><th>от ${z.t}</th><td>${fmt(z.n)}</td><td>${fmtM(z.med)}</td><td>${fmtM(z.q25)}</td><td>${f1(z.y)}%</td></tr>`).join("") +
+    `</table><div class="hint">по уникальным объектам выборки с фактической ставкой: месячная аренда не меньше заданной · ` +
+    `«четверть дешёвых» — цена, ниже которой четверть таких объектов</div>`;
+}
+
+// Ключевые цифры итогов: [значение, подпись, класс]
+function summaryKpi(x, c, B) {
+  return [
+    [fmt(c.objs.length), "уникальных объектов на продаже", ""],
+    c.volume ? [fmtCap(c.volume), "стоимость · без ошибочных цен", ""] : null,
+    c.yMed != null ? [f1(c.yMed) + "%", "доходность · медиана по фактической ставке", "g"] : null,
+    c.pbRealMed != null ? [years(c.pbRealMed), "срок окупаемости", ""] : null,
+    c.ppmMed != null ? [rub(c.ppmMed), "медианная цена метра", ""] : null,
+    c.rentMed != null ? [rub(c.rentMed), "аренда за м² в месяц · медиана", ""] : null,
+    c.cand.length ? [fmt(c.betterN), "возможностей в скринере", "g"] : null,
+    B.cutAll.length ? [fmt(B.cutAll.length), "объявлений со сниженной ценой", "y"] : null,
+  ].filter(Boolean);
+}
+
+// Итоги: все выводы аналитики числами. Группы → выводы [подпись, текст, пометка «вся база»]
+function summaryGroups(x, c, B) {
+  const G = [];
+  if (!c.sel.length) return G;
+  const objs = c.objs, sr = x.sizeRows, yN = c.yAll.length, cityN = c.cities.filter(v => v.n >= 30).length;
+  // --- Рынок сейчас
+  const vsBig = x.volSeg.reduce((a, b) => b.v > a.v ? b : a, x.volSeg[0]);
+  G.push(["Рынок сейчас", [
+    ["Объём", `На продаже <b>${nObj(objs.length)}</b> суммарной ценой около <b>${fmtCap(c.volume)}</b> ` +
+      (c.junkN ? ` — без ${fmt(c.junkN)} ${plur(c.junkN, ["объекта", "объектов", "объектов"])} с ошибочной ценой ` : "") + `· медианный чек <b>${fmtM(median(c.objPrices))}</b>` +
+      (c.areaTotal ? ` · <b>${fmtAreaBig(c.areaTotal)}</b>` : "") +
+      (c.filtered && B.objAll.length ? ` · ${Math.round(objs.length / B.objAll.length * 100)}% объектов рынка` : "") +
+      (x.volTotal && vsBig.v ? ` · больше всего капитала в чеке <b>${vsBig.sg[0]}</b> — <b>${Math.round(vsBig.v / x.volTotal * 100)}%</b> объёма` : "")],
+    c.yMed != null ? ["Доходность",
+      `Медиана по фактической ставке — <b>${f1(c.yMed)}%</b>, окупаемость <b>${years(c.pbRealMed)}</b> · половина объектов от ` +
+      `<b>${f1(qtile(c.yAll, 0.25))}%</b> до <b>${f1(qtile(c.yAll, 0.75))}%</b>` +
+      (c.filtered && c.baseY != null ? ` · рынок в целом ${f1(c.baseY)}% (<span class="${c.yMed >= c.baseY ? "up" : "dn"}">${ppTxt(c.yMed - c.baseY)}</span>)` : "") +
+      (yN ? ` · доходность от 10% — у <b>${nObj(x.y10)}</b> (${share(x.y10 / yN)}), от 12% — у <b>${nObj(x.y12)}</b>` : "") +
+      ` · фактическая ставка известна у <b>${nObj(c.objRealN)}</b> из <b>${fmt(objs.length)}</b>` +
+      (objs.length ? ` (${Math.round(c.objRealN / objs.length * 100)}%)` : "")] : null,
+    c.ppmMed != null ? ["Цена метра",
+      `Медиана <b>${rub(c.ppmMed)}</b>, средняя <b>${rub(c.ppmMean)}</b>` +
+      (c.filtered && c.basePpm != null ? ` (<span class="${c.ppmMed <= c.basePpm ? "up" : "dn"}">${pctTxt((c.ppmMed / c.basePpm - 1) * 100)}</span> к рынку)` : "") +
+      (c.rentMed != null ? ` · аренда — медиана <b>${rub(c.rentMed)}</b> за м² в месяц` : "") +
+      (x.sizePrem != null ? ` · метр в помещениях до 50 м² — <b>${fmtK(sr[0].ppm)}</b>, от 300 м² — <b>${fmtK(sr[6].ppm)}</b> (<b>+${Math.round(x.sizePrem)}%</b> к большим)` : "")] : null,
+    ["Приток предложений",
+      `За 7 дней найдено <b>+${fmt(B.new7)}</b>, снято <b>−${fmt(B.rem7)}</b> — чистый приток <b>${B.net >= 0 ? "+" : "−"}${fmt(Math.abs(B.net))}</b>` +
+      ` · снятие — продажа, истечение срока или пауза источника: пакеты снятий в дни сбора не считаются продажами`, c.filtered ? "вся база" : ""],
+    B.level.length > 1 ? ["Тренд цен",
+      `Медианная цена метра активных объявлений с ${ruDate(B.level[0][0])}: ${rub(B.lv0)} → <b>${rub(B.lv1)}</b> ` +
+      `(${pctTxt(B.lvlChg)}) за ${B.level.length} ${plur(B.level.length, ["день", "дня", "дней"])} наблюдений · линия строится ` +
+      `с ${ruDate(LEVEL_START)} — до этого менялся состав источников, а не цены`, c.filtered ? "вся база" : ""] : null,
+  ].filter(Boolean)]);
+  // --- Где и что покупать
+  const w = c.wdRows;
+  G.push(["Где и что покупать", [
+    c.segOk.length > 1 ? ["Сегменты",
+      `Доходнее всего чек <b>${c.segBest.sg[0]}</b> — <b>${f1(c.segBest.y)}%</b>, наименее — <b>${c.segWorst.sg[0]}</b>: ` +
+      `<b>${f1(c.segWorst.y)}%</b> · ${fmt(c.segBest.ny)} и ${fmt(c.segWorst.ny)} ${plur(c.segWorst.ny, ["объекта", "объектов", "объектов"])} с фактической ставкой`] : null,
+    c.regsOk.length ? ["География", c.regsOk.map(([name, v]) =>
+        `<b>${name}</b> — ${nAnn(v.n)}${v.y != null ? `, доходность <b>${f1(v.y)}%</b>` : ""}` +
+        `${v.ppm != null ? `, метр <b>${fmtK(v.ppm)}</b>` : ""}`).join(" · ") +
+      (c.ppmMsk != null && c.ppmMo != null ? ` · в Подмосковье метр на <b>${Math.round((1 - c.ppmMo / c.ppmMsk) * 100)}%</b> дешевле` : "")] : null,
+    x.cityYield ? ["Города вне Москвы",
+      `Среди ${fmt(cityN)} ${plur(cityN, ["города", "городов", "городов"])} с ≥30 ${plur(cityN, ["объявлением", "объявлениями", "объявлениями"])} самая высокая доходность — ` +
+      `<b>${esc(x.cityYield.c)}</b> (<b>${f1(x.cityYield.y)}%</b> при метре ${fmtK(x.cityYield.ppm)})` +
+      (x.cityCheap && x.cityCheap.c !== x.cityYield.c
+        ? `, самый дешёвый метр — <b>${esc(x.cityCheap.c)}</b> (<b>${fmtK(x.cityCheap.ppm)} ₽/м²</b>, доходность ${f1(x.cityCheap.y)}%)`
+        : "") + ` · по объявлениям с фактической ставкой`] : null,
+    sr.some(s => s.my != null) ? ["Размер помещения",
+      `Доходность по размеру: ` + sr.filter(s => s.my != null).map(s => `${s.label} — <b>${f1(s.my)}%</b>`).join(" · ") +
+      (sr[0].rm != null && sr[6].rm != null ? ` · аренда за м²: ${fmtK(sr[0].rm)} в помещениях до 50 м² против ${fmtK(sr[6].rm)} от 300 м²` : "") +
+      (x.sizePrem != null ? ` · метр в маленьких дороже на <b>${Math.round(x.sizePrem)}%</b>` : "")] : null,
+    w[0].ppm != null ? ["Близость к метро",
+      `В пределах 5 минут пешком метр стоит <b>${fmtK(w[0].ppm)}</b>${w[0].y != null ? ` (доходность ${f1(w[0].y)}%)` : ""}` +
+      (w[1].ppm != null ? `, в 6–10 минут — <b>${fmtK(w[1].ppm)}</b> (${pctTxt((w[1].ppm / w[0].ppm - 1) * 100)})${w[1].y != null ? `, доходность ${f1(w[1].y)}%` : ""}` : "") +
+      (w[4].ppm != null ? `, дальше 20 минут — <b>${fmtK(w[4].ppm)}</b>` : "") +
+      (c.mYield.length ? ` · самые доходные станции (не менее 5 объектов с фактической ставкой): ` +
+        c.mYield.slice(0, 3).map(v => `${esc(v.s)} — <b>${f1(v.med)}%</b>`).join(", ") : "") +
+      ` · по ${fmt(c.wdN)} ${plur(c.wdN, ["объявлению", "объявлениям", "объявлениям"])} с известным временем` ] : null,
+    ["Арендаторы",
+      `С названным арендатором — <b>${nAnn(c.tN)}</b> (${Math.round(c.tN / c.sel.length * 100)}%), с федеральной сетью — <b>${nAnn(c.aN)}</b>` +
+      (c.tTop ? ` · чаще всего <b>${esc(c.tTop[0])}</b> (${nAnn(c.tTop[1])}${c.tTopY != null ? `, доходность <b>${f1(c.tTopY)}%</b>` : ""})` : "") +
+      (c.yAnch != null && c.yNoT != null ? ` · с федеральной сетью <b>${f1(c.yAnch)}%</b> против <b>${f1(c.yNoT)}%</b> без арендатора` : "") +
+      (B.act.length ? ` · пять самых частых сетей — <b>${Math.round(x.top5.reduce((a, [, n]) => a + n, 0) / B.act.length * 100)}%</b> объявлений` +
+        ` (${x.top5.map(([t]) => esc(t)).join(", ")}), без арендатора — <b>${share((B.act.length - x.withT) / B.act.length)}</b>` : "") +
+      (x.tBest ? ` · из самых частых сетей доходнее всех — <b>${esc(x.tBest.t)}</b> (${f1(x.tBest.y)}%)` +
+        (x.tWorst ? `, наименее — <b>${esc(x.tWorst.t)}</b> (${f1(x.tWorst.y)}%)` : "") : "")],
+    x.rentSeg.some(z => z.all) ? ["Аренда по чекам",
+      `Медианная фактическая аренда в месяц: ` + x.rentSeg.filter(z => z.all).sort((a, b) => a.sg[1] - b.sg[1])
+        .map(z => `чек <b>${z.sg[0]}</b> — <b>${fmt(Math.round(z.all.rent))} ₽</b>` +
+          (z.msk && z.mo ? ` (Москва ${rentK(z.msk.rent)} · Подмосковье ${rentK(z.mo.rent)})` : "") + ` · ${nObj(z.all.n)}`).join(" · ")] : null,
+    x.income.some(z => z.n) ? ["Входной билет: доход → чек",
+      x.income.filter(z => z.n).map(z => `на доход от <b>${z.t} тыс ₽/мес</b> — объект ценой в медиане <b>${fmtM(z.med)}</b>` +
+        `(четверть самых дешёвых — до ${fmtM(z.q25)}), ${nObj(z.n)}`).join(" · ") +
+      ` · доходность таких объектов: ` + x.income.filter(z => z.n).map(z => `${f1(z.y)}%`).join(" / ") +
+      ` · по уникальным объектам с фактической ставкой`] : null,
+    x.goodCells.length ? ["Где доходность выше при метре дешевле",
+      `Доходность выше рынка (${f1(x.yBase)}%) при метре на 10%+ дешевле рынка (${fmtK(x.ppmBase)}): ` +
+      x.goodCells.map(cl => `<b>${cl.name}</b> — <b>${f1(cl.y)}%</b> при метре ${fmtK(cl.ppm)} (${pctTxt((cl.ppm / x.ppmBase - 1) * 100)}), чек около ${fmtM(cl.price)}, ${fmt(cl.n)} ${plur(cl.n, ["объект", "объекта", "объектов"])}`).join(" · ") +
+      (x.badCells.length ? `<br>Наоборот, метр дороже рынка при доходности ниже: ` +
+        x.badCells.map(cl => `${cl.name} — ${f1(cl.y)}% при метре ${pctTxt((cl.ppm / x.ppmBase - 1) * 100)}`).join(" · ") : "")] : null,
+    c.cand.length ? ["Возможности",
+      `Скринер: <b>${nObj(c.betterN)}</b> заметно доходнее объектов своего чека при более дешёвом метре, чем у объектов того же размера, без предупреждений — из ${nObj(c.cand.length)} с фактической ставкой` +
+      (c.lowOutN ? ` · у <b>${fmt(c.lowOutN)}</b> ${gen(c.lowOutN)} (${Math.round(c.lowOutN / c.sel.length * 100)}%) метр на 30%+ дешевле медианы своего чека — ` +
+        `сам по себе дешёвый метр не признак выгоды: в одном чеке смешаны Москва и область, малые и большие площади` : "") +
+      (c.cand[0] ? ` · первый в списке: <b>${esc((c.cand[0].r.address || c.cand[0].r.title || "").slice(0, 48))}</b> — ` +
+        `${f1(c.cand[0].r.yield_pct)}% (${ppTxt(c.cand[0].dy)} к чеку ${c.cand[0].bm.sg}) при метре ${fmtK(c.cand[0].r.price_per_m2)} ₽/м² (${pctTxt(-c.cand[0].disc * 100)} к размеру ${c.cand[0].bm.sz})` : "")] : null,
+    x.quad != null ? ["Карта: дешевле и доходнее рынка",
+      `Из <b>${nObj(x.P.length)}</b> с фактической ставкой <b>${nObj(x.quad.length)}</b> (${share(x.quad.length / x.P.length)}) — левее и выше медиан: метр дешевле рынка при доходности выше рынка` +
+      ` · с федеральной сетью среди них — ${nObj(x.quad.filter(r => r.anchor_tenant).length)}`] : null,
+  ].filter(Boolean)]);
+  // --- Торг
+  G.push(["Торг", [
+    B.cutAll.length || B.dnAll.length ? ["Снижения цен",
+      (B.cutAll.length ? `Цена уже снижена у <b>${fmt(B.cutAll.length)}</b> ${gen(B.cutAll.length)} — в медиане на <b>${pctTxt(-B.cutAllMed)}</b>` : "") +
+      (B.dnAll.length || B.upAll.length
+        ? `${B.cutAll.length ? " · за всю историю " : "За всю историю "}снижений ${fmt(B.dnAll.length)} против повышений ${fmt(B.upAll.length)} (медианы <span class="dn">${pctTxt(median(B.dnAll))}</span> и <span class="up">${pctTxt(median(B.upAll))}</span>)` : ""),
+      c.filtered ? "вся база" : ""] : null,
+    B.spreadBig.length ? ["Разница у брокеров",
+      `У <b>${nObj(B.spreadBig.length)}</b> разные брокеры называют цены с разницей от 5% — медиана разрыва <b>${f1(median(B.spreadBig))}%</b>: торговаться имеет смысл от самого дешёвого предложения`, c.filtered ? "вся база" : ""] : null,
+    c.agesSel.length ? ["Срок в базе",
+      `Дольше 30 дней — <b>${nObj(c.st30)}</b> из ${fmt(c.agesSel.length)} с известной датой (${Math.round(c.st30 / c.agesSel.length * 100)}%) · медиана срока ${Math.round(median(c.agesSel))} дн.` +
+      (c.stale.length ? ` · дольше всех: <b>${esc((c.stale[0].address || c.stale[0].title || "").slice(0, 40))}</b> — ${Math.round((Date.now() - pubDate(c.stale[0]).getTime()) / 864e5)} дн.` : "") +
+      ` · дата — публикация у источника или первое обнаружение нами (нижняя граница)`] : null,
+    (B.cutAllMed != null || B.spreadBig.length || c.st30) ? ["Ориентир для торга",
+      (B.cutAllMed != null ? `Продавцы уже снижали цену в медиане на <b>${f1(B.cutAllMed)}%</b> — стартовый ориентир для торга` : "") +
+      (B.cutAllMed != null && c.yMed != null ? ` · уступка такого размера подняла бы доходность медианного объекта с <b>${f1(c.yMed)}%</b> до <b>${f1(c.yMed / (1 - B.cutAllMed / 100))}%</b>` : "") +
+      (B.spreadBig.length ? `${B.cutAllMed != null ? " · у" : "У"} объектов с разбросом цен у брокеров разрыв доходит до <b>${f1(Math.max(...B.spreadBig))}%</b> (медиана ${f1(median(B.spreadBig))}%)` : "") +
+      (c.st30 ? ` · первые кандидаты на торг — <b>${nObj(c.st30)}</b>, которые стоят в базе дольше 30 дней` : "") +
+      ` · ориентиры по объявлениям, а не оценка объекта`,
+      c.filtered ? "вся база и выборка" : ""] : null,
+  ].filter(Boolean)]);
+  // --- Что проверять
+  G.push(["Что проверять", [
+    ["Проверять в карточке",
+      `Цена метра в 10+ раз выше медианы сегмента (ошибка цены или площади) — у <b>${fmt(c.upOutN)}</b> ${gen(c.upOutN)}` +
+      ` · доходность выше 15% по фактической ставке — у <b>${fmt(c.hiY)}</b>` +
+      (c.derN ? ` · у <b>${fmt(c.derN)}</b> ${gen(c.derN)} выборки ставка расчётная — из окупаемости, заявленной продавцом` : "")],
+    x.der.n && x.der.y != null ? ["Заявленное против фактического",
+      `Продавцы, не называющие аренду, заявляют доходность в медиане <b>${f1(x.der.y)}%</b> (${fmt(x.der.n)} ${gen(x.der.n)} всей базы); ` +
+      `по фактической ставке выходит <b>${f1(x.der.real)}%</b>` +
+      (x.der.real != null ? ` — заявленное выше на <b>${f1(x.der.y - x.der.real)} п.п.</b>` : "") +
+      (x.derBig ? ` · в чеке от 500 млн: ${f1(x.derBig.y)}% против ${f1(x.derBig.real)}% (${fmt(x.derBig.n)} ${gen(x.derBig.n)})` : "") +
+      ` · ставку подтверждать договором аренды`, "вся база"] : null,
+    ["Заявленное против расчётного",
+      `Где продавец назвал доходность или окупаемость, его число совпало с расчётом по цене и аренде (в пределах 1 п.п.) у <b>${fmt(x.gapN - x.gap1)}</b> из <b>${fmt(x.gapN)}</b>; ` +
+      `расходится больше чем на 1 п.п. — у <b>${fmt(x.gap1)}</b>` +
+      ` · у остальных ${fmt(Math.max(0, B.act.length - x.gapN))} заявленного нет или нет данных для расчёта — сверять не с чем`, "вся база"],
+    ["Опора выводов",
+      `Все доходности, аренда и окупаемость считаны только по объектам с фактической ставкой — <b>${nObj(c.objRealN)}</b> из <b>${fmt(objs.length)}</b>` +
+      (objs.length ? ` (${Math.round(c.objRealN / objs.length * 100)}%)` : "") +
+      (c.junkN ? ` · из стоимости объёма исключены <b>${fmt(c.junkN)}</b> ${plur(c.junkN, ["объект", "объекта", "объектов"])} с ошибочной ценой` : "") +
+      ` · выводы — по объявлениям: ставку, договор аренды и лот проверять в карточке объекта`],
+  ]]);
+  return G.filter(g => g[1].length);
+}
+
+// HTML графика для контейнера id — общий для дашборда и приложения: данные те
+// же, что в таблицах рядом, подсказки — в одном месте. W — ширина макета: 340
+// для узкой панели, 620 — для панели в две колонки (иначе подписи крупные).
+// Нет данных — пустая строка.
+function chartHtml(id, CH, XM, yMed, W) {
+  W = W || 340;
+  const refTxt = yMed != null ? "медиана " + f1(yMed) + "%" : "";
+  const legend = rows => `<div class="lg">${rows.map(z => `<span><i style="background:${z.c}"></i>${esc(z.l)} <b>${Math.round(z.v)}%</b></span>`).join("")}</div>`;
+  const loOf = rows => rows.length > 1 ? Math.max(0, Math.floor(Math.min(...rows.map(r => r.v))) - 1) : 0;
+  switch (id) {
+    case "aSegChart": {
+      if (!CH.segYield.length) return "";
+      const yLo = loOf(CH.segYield);
+      return chartCols(CH.segYield, { W, H: 180, title: "Доходность по чекам", min: yLo, minTxt: "шкала от " + yLo + "%", ref: yMed, refTxt }) +
+        `<div class="hint">столбик — медианная доходность по фактической ставке (не менее 5 объектов) · под чеком — число объектов с фактической ставкой · зелёный — самый доходный чек, жёлтый — наименее</div>`;
+    }
+    case "aRentSeg":
+      return chartBars2(CH.rentSeg, { lTitle: "Чек", aTitle: "Москва, тыс ₽/мес", bTitle: "Подмосковье, тыс ₽/мес" }) +
+        `<div class="hint">медианная фактическая аренда в месяц по уникальным объектам выборки · только чеки с не менее 10 объектов с фактической ставкой в регионе (иначе «—») · ` +
+        `в полосе — тыс ₽ в месяц (для крупных — млн)</div>`;
+    case "aIncome":
+      return incomeTable(XM);
+    case "aYieldChart":
+      return chartCols(CH.yieldHist, { W, H: 175, title: "Распределение доходности", ref: yMed, refTxt }) +
+        (CH.yieldHist.length ? `<div class="hint">сколько объектов с фактической ставкой попадает в каждый диапазон доходности (шаг 1 п.п.)</div>` : "");
+    case "aSizeChart":
+      return chartCols(CH.sizePpm, { W, H: 170, title: "Цена метра по размеру" }) +
+        `<div class="hint">медианная цена метра, тыс ₽ — по объявлениям выборки с ценой и площадью · жёлтый — самый дорогой по метру размер</div>`;
+    case "aPpmHist":
+      return chartCols(CH.ppmHist, { W, H: 180, title: "Распределение цены метра" }) +
+        `<div class="hint">сколько объявлений выборки (с ценой и площадью — ${fmt(CH.ppmN)}) попадает в каждый диапазон цены метра · ` +
+        `подпись под столбиком — верхняя граница диапазона в тыс ₽/м² (первый — до 100 тыс, последний — от 2 500 тыс)` +
+        (CH.ppmMed != null ? ` · зелёный — диапазон, в который попадает медиана (${fmtK(CH.ppmMed)})` : "") + `</div>`;
+    case "aSizeYield":
+      return chartCols(CH.sizeYield, { W, H: 180, title: "Доходность по размеру помещения", ref: yMed, refTxt }) +
+        (CH.sizeYield.length ? `<div class="hint">столбик — медианная доходность по фактической ставке (не менее 3 объектов) · над ним — число таких объектов</div>` : "");
+    case "aCityChart":
+      return chartHBars(CH.cityPpm, { ML: 110, title: "Цена метра по городам" }) +
+        `<div class="hint">медианная цена метра, тыс ₽ · Москва и города выборки с ≥15 объявлениями — сверху самые дорогие</div>`;
+    case "aMetroChart":
+      return chartCols(CH.metro, { W, H: 170, title: "Цена метра по удалённости от метро" }) +
+        `<div class="hint">столбик — медианная цена метра, тыс ₽ · над ним — доходность по фактической ставке (не менее 10 объявлений) · минуты пешком от метро</div>`;
+    case "aTenantsChart": {
+      const tLo = loOf(CH.tenantYield);
+      return chartHBars(CH.tenantYield, { ML: 112, MR: 86, min: tLo, title: "Доходность сетей" }) +
+        (CH.tenantYield.length ? `<div class="hint">медианная доходность по фактической ставке (не менее 3 объявлений) · после неё — число таких объявлений · ` +
+          `топ-10 сетей по числу объявлений${tLo ? ` · шкала полос от ${tLo}%` : ""}</div>` : "");
+    }
+    case "aConcChart":
+      return chartDonut(CH.conc, { S: 150, center: "топ-5 " + Math.round(CH.concTop) + "%" }) + legend(CH.conc);
+    case "aFlowChart":
+      return chartFlow(XM.flow, { W, H: 150, title: "Приток и отток по неделям" }) +
+        `<div class="hint"><span class="lgd"><i style="background:var(--green)"></i>вверх — найдено объявлений за неделю</span> · ` +
+        `<span class="lgd"><i style="background:var(--red)"></i>вниз — снято</span> · по неделям от первого найденного объявления, крайняя — неполная · пополнение базы не считается</div>`;
+    case "aCompChart":
+      return chartCols(CH.comp, { W, H: 175, title: "Заполненность данных по источникам" }) +
+        (CH.comp.length ? `<div class="hint">заполненность полей, % — среднее по пяти полям (цена, площадь, аренда, метро, арендатор) · детально ниже</div>` : "");
+    case "aSourcesChart":
+      return chartCols(CH.srcPpm, { W, H: 175, title: "Цена метра по источникам" }) +
+        (CH.srcPpm.length ? `<div class="hint">медианная цена метра объявлений источника, тыс ₽ — источники собирают разные доли рынка, сравнение — о базе, а не о рынке</div>` : "");
+    case "aUniqueChart":
+      return CH.unique.length ? chartDonut(CH.unique, { S: 150, center: fmt(CH.uniqueN) }) + legend(CH.unique) : "";
+  }
+  return "";
 }
 
 // ---------- фильтры, включаемые тапом по строке аналитики ----------
@@ -474,6 +1341,10 @@ function filtered(skip) {
     if (state.chip === "removed" && r.status !== "removed") return false;
     if (state.chip !== "removed" && r.status !== "active") return false;
     if (state.src && r.source !== state.src) return false;
+    // регион и удалённость от метро — главные развилки по цене метра
+    if (state.region === "msk" && r.city !== "Москва") return false;
+    if (state.region === "mo" && r.city === "Москва") return false;
+    if (state.metroMax && !(r.metro_min != null && r.metro_min <= state.metroMax)) return false;
     if (state.yMin && (r.yield_pct == null || r.yield_pct < +state.yMin)) return false;
     if (state.tenant && skip !== "tenant" && (r.tenant || "") !== state.tenant) return false;
     if (state.seg != null && skip !== "seg") {
@@ -498,110 +1369,802 @@ function filtered(skip) {
   }).sort((a,b) => (b.first_seen||"").localeCompare(a.first_seen||""));
 }
 
-// ---------- аналитика: общие ----------
-const barRow = (name, n, max, extra, cls, clickAttr) =>
-  `<div class="trow ${cls||""}" ${clickAttr ? clickAttr : ""}>
-     <div class="name">${esc(name)}</div>
-     <div class="bar ${cls==="m"?"m":""}"><i style="width:${Math.round(n/max*100)}%"></i><span>${n}</span></div>
-   </div>`;
+// ---------- аналитика: «вся база» (один раз после загрузки) и «по выборке» (на каждый фильтр) ----------
+let BASE = null;   // величины по всей базе — от фильтров не зависят
+let CTX = null;    // величины по выборке — считаются заново при изменении фильтров
 
-function renderAnalytics(rows) {
-  renderOverview(rows);
-  renderMarket();
-  renderGeo();
-  renderPrices();
-  renderDups();
+function buildBase() {
+  const all = DATA.listings, act = all.filter(r => r.status === "active");
+  const now = Date.now();
+  const today = new Date(now + MSK_H * 3600e3);
+  const todayKey = today.toISOString().slice(0, 10);
+  const B = { all, act, todayKey };
+  const realY = arr => arr.filter(r => isReal(r) && r.yield_pct > 0);
+
+  // медианы цены метра по широким чекам — по всей активной базе. Объявление с
+  // ценой метра на порядок выше медианы своего чека — почти всегда ошибка цены
+  // или площади (24 млрд за 297 м²); в «стоимость рынка» такие не входят: 59
+  // карточек давали четверть суммы.
+  B.seg4Med = {};
+  SEG4.forEach(sg => {
+    B.seg4Med[sg[0]] = median(act.filter(r => inSeg(r, sg) && r.price_per_m2 > 0).map(r => r.price_per_m2));
+  });
+  B.isJunkPrice = r => {
+    const sg = segOf(r, SEG4);
+    return r.price_per_m2 > 0 && !!sg && !!B.seg4Med[sg[0]] && r.price_per_m2 > B.seg4Med[sg[0]] * 10;
+  };
+
+  // ---- Эталоны рынка (вся база, уникальные объекты), чтобы сравнивать объект
+  // с похожими, а не со «средним по больнице»:
+  //   доходность — медиана фактической доходности «Москва/МО × чек»;
+  //   цена метра — медиана «Москва/МО × размер»: у больших помещений метр
+  //   всегда дешевле, и сравнение с метром маленьких давало бы ложные
+  //   «возможности» в каждой строке скринера.
+  // В ячейке меньше 15 объектов — берётся медиана без деления на регионы.
+  const AREA_BUCKETS = [["до 50 м²", 0, 50], ["50–100 м²", 50, 100], ["100–200 м²", 100, 200],
+                        ["200–500 м²", 200, 500], ["от 500 м²", 500, Infinity]];
+  B.AREA_BUCKETS = AREA_BUCKETS;
+  B.sizeOf = r => AREA_BUCKETS.find(sg => r.area != null && r.area >= sg[1] &&
+    (sg[2] === Infinity || r.area < sg[2]));
+  B.objAll = pickObj(act);
+  B.bench = (() => {
+    const yB = new Map(), pB = new Map();
+    const push = (m, k, v) => {
+      if (!(v > 0)) return;
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(v);
+    };
+    B.objAll.forEach(r => {
+      const reg = isMsk(r) ? "msk" : "mo";
+      const sg = segOf(r, SEG6), sz = B.sizeOf(r);
+      if (sg && isReal(r)) { push(yB, sg[0] + "|" + reg, r.yield_pct); push(yB, sg[0], r.yield_pct); }
+      if (sz) { push(pB, sz[0] + "|" + reg, r.price_per_m2); push(pB, sz[0], r.price_per_m2); }
+    });
+    // медианы считаются один раз на ячейку: сортировать эталонный массив
+    // (до полутора тысяч значений) для каждого объекта скринера — полсекунды
+    const med15 = m => {
+      const o = new Map();
+      m.forEach((v, k) => o.set(k, v.length >= 15 ? median(v) : null));
+      return o;
+    };
+    const yM = med15(yB), pM = med15(pB);
+    const pick15 = (m, k1, k2) => {
+      for (const k of [k1, k2]) if (m.get(k) != null) return m.get(k);
+      return null;
+    };
+    return r => {
+      const reg = isMsk(r) ? "msk" : "mo", sg = segOf(r, SEG6), sz = B.sizeOf(r);
+      if (!sg || !sz) return null;
+      const y = pick15(yM, sg[0] + "|" + reg, sg[0]), p = pick15(pM, sz[0] + "|" + reg, sz[0]);
+      return y != null && p != null ? { y, p, sg: sg[0], sz: sz[0] } : null;
+    };
+  })();
+
+  // ---- Найдено объектов по дням (вся база): найденные по датам обнаружения —
+  // все, включая позже снятые (иначе история со временем «забывает» проданное);
+  // пополнение базы (первый сбор, расширения источников) не считается.
+  // По дням, пока их не больше 62; дальше по неделям, после ~14 месяцев — по месяцам.
+  const firstDay = all.reduce((m, r) => {
+    const d = mskDay(r.first_seen);
+    return d && (!m || d < m) ? d : m;
+  }, null) || todayKey;
+  const nDays = Math.round((Date.parse(todayKey) - Date.parse(firstDay)) / 864e5) + 1;
+  B.mMode = nDays <= 62 ? "day" : (Math.ceil(nDays / 7) <= 60 ? "week" : "month");
+  B.mKeys = bucketRange(bucketKey(firstDay, B.mMode), bucketKey(todayKey, B.mMode), B.mMode);
+  const mIdx = new Map(B.mKeys.map((k, i) => [k, i]));
+  B.mFound = B.mKeys.map(() => 0);
+  all.forEach(r => {
+    if (r.backfill || !r.first_seen) return;
+    const i = mIdx.get(bucketKey(r.first_seen, B.mMode));
+    if (i != null) B.mFound[i]++;
+  });
+  B.firstDay = firstDay;
+  const in7 = iso => iso && (now - new Date(iso).getTime()) <= 7 * 864e5;
+  // новых за 7 дней — все найденные, включая позже снятые
+  B.new7 = all.filter(r => !r.backfill && in7(r.first_seen)).length;
+  B.rem7 = all.filter(r => r.status === "removed" && in7(r.removed_at)).length;
+  B.net = B.new7 - B.rem7;
+
+  // ---- История изменения цены за м² (вся база) ----
+  // (1) переоценки за всю историю: сколько объявлений подорожало/подешевело и медиана
+  // изменения. По неделям, пока их не больше 12, дальше по месяцам (последние 12).
+  // Дата — день, когда изменение обнаружил сбор.
+  // Формат price_history появился в публикации 05.12.2026; файл постарше (мог
+  // остаться в офлайн-кэше) даёт только окно 14 дней — берём его как приближение.
+  const hist = (DATA.price_history || (DATA.price_changes || []).map(x => ({
+    listing_id: x.listing_id, ts: x.ts, old_price: x.old_price, new_price: x.new_price })))
+    .slice().sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+  const changes = hist.filter(h => h.old_price > 0 && h.new_price > 0 && h.new_price !== h.old_price);
+  B.rMode = "week";
+  B.wkShow = [];
+  if (changes.length) {
+    const first = bucketKey(changes[0].ts, "week"), last = bucketKey(changes[changes.length - 1].ts, "week");
+    B.rMode = bucketRange(first, last, "week").length <= 12 ? "week" : "month";
+    const rAll = bucketRange(bucketKey(changes[0].ts, B.rMode), bucketKey(changes[changes.length - 1].ts, B.rMode), B.rMode);
+    const rKeys = rAll.slice(-12);          // месяцев больше года — показываем последние 12
+    B.rCut = rAll.length > 12;
+    const idx = new Map(rKeys.map((k, i) => [k, i]));
+    const rB = rKeys.map(() => ({ up: [], dn: [] }));
+    changes.forEach(h => {
+      const b = rB[idx.get(bucketKey(h.ts, B.rMode))];
+      if (!b) return;                       // изменение старше показанного периода
+      (h.new_price > h.old_price ? b.up : b.dn).push((h.new_price / h.old_price - 1) * 100);
+    });
+    B.wkShow = rKeys.map((k, i) => [k, rB[i]]);
+  }
+  B.wkMax = Math.max(1, ...B.wkShow.map(([, v]) => Math.max(v.up.length, v.dn.length)));
+  B.dnAll = changes.filter(h => h.new_price < h.old_price).map(h => (h.new_price / h.old_price - 1) * 100);
+  B.upAll = changes.filter(h => h.new_price > h.old_price).map(h => (h.new_price / h.old_price - 1) * 100);
+  B.cutShare = B.dnAll.length + B.upAll.length ? B.dnAll.length / (B.dnAll.length + B.upAll.length) * 100 : null;
+  // (2) медианная цена метра по дням: активные объявления на конец дня (МСК), цена
+  // на тот день — текущая, а если после этого дня цена менялась — последняя до изменения
+  const histBy = new Map();
+  hist.forEach(h => { if (!histBy.has(h.listing_id)) histBy.set(h.listing_id, []); histBy.get(h.listing_id).push(h); });
+  const L = all.map(r => ({
+    fs: Date.parse(r.first_seen),
+    rm: r.status === "removed" && r.removed_at ? Date.parse(r.removed_at) : Infinity,
+    p: r.price, a: r.area,
+    h: (histBy.get(r.id) || []).map(x => [Date.parse(x.ts), x.old_price, x.new_price]),
+  }));
+  B.level = [];
+  for (let t = Date.parse(LEVEL_START); t <= Date.parse(todayKey); t += 864e5) {
+    const k = new Date(t).toISOString().slice(0, 10);
+    const end = k === todayKey ? now : Date.parse(k + "T23:59:59+03:00");
+    const v = [];
+    for (const x of L) {
+      if (x.fs > end || x.rm <= end) continue;
+      let p = null;                  // строки истории — по возрастанию даты
+      for (const [t2, oldp, newp] of x.h) {
+        if (t2 <= end) p = newp;
+        else if (p === null) p = oldp;   // первое изменение после этого дня: цена была прежней
+      }
+      const price = p == null ? x.p : p;
+      if (price > 0 && x.a > 0) v.push(price / x.a);
+    }
+    if (v.length) B.level.push([k, median(v)]);
+  }
+  B.lv0 = B.level.length ? B.level[0][1] : null;
+  B.lv1 = B.level.length ? B.level[B.level.length - 1][1] : null;
+  B.lvlChg = B.lv0 && B.lv1 ? (B.lv1 / B.lv0 - 1) * 100 : null;
+
+  // цена уже снижена (вся база) — для сигнала «глубина скидки»
+  B.cutAll = act.filter(r => r.prev_price > r.price && r.price > 0);
+  B.cutAllMed = B.cutAll.length ? median(B.cutAll.map(r => (1 - r.price / r.prev_price) * 100)) : null;
+  B.flowPct = act.length ? B.net / act.length * 100 : 0;
+
+  // ---- Дубли (вся база). Панель про «между брокерами» — только группы, где
+  // объект опубликован на ≥2 источниках: группа одного источника — это чаще
+  // повторные объявления или разные лоты одного здания.
+  const groups = {};
+  act.forEach(r => { if (r.dedup_group) (groups[r.dedup_group] = groups[r.dedup_group] || []).push(r); });
+  const allDupGroups = Object.values(groups).filter(arr => arr.length >= 2);
+  const crossDups = allDupGroups.filter(arr => new Set(arr.map(r => r.source)).size >= 2);
+  B.dupGroupN = allDupGroups.length;
+  B.crossDupN = crossDups.length;
+  // разница цен внутри межброкерской группы — на сколько дороже самый дорогой
+  // офер к самому дешёвому: пространство для торга
+  B.spreadBig = crossDups.map(arr => arr.filter(r => r.price > 0).map(r => r.price))
+    .filter(pr => pr.length >= 2).map(pr => (Math.max(...pr) - Math.min(...pr)) / Math.min(...pr) * 100)
+    .filter(x => x >= 5);
+  B.dups = crossDups.map(arr => {
+    const priced = arr.filter(r => r.price).sort((a, b) => a.price - b.price);
+    const lo = priced.length ? priced[0] : arr[0];
+    const hi = priced.length ? priced[priced.length - 1] : arr[0];
+    const copy = () => {
+      const lines = [`Объект: ${arr[0].address || arr[0].title || "—"}`];
+      arr.forEach(r => lines.push(
+        `${r.source}: ${r.price ? Math.round(r.price / 1e6 * 10) / 10 + " млн ₽" : "—"} · ${r.url || ""}`));
+      if (lo && hi && lo.price)
+        lines.push(`Разница: ${Math.round((hi.price - lo.price) / lo.price * 100)}% ` +
+          `(${Math.round(lo.price / 1e6 * 10) / 10} → ${Math.round(hi.price / 1e6 * 10) / 10} млн)`);
+      return lines.join("\n");
+    };
+    return { arr, lo, hi, addr: (arr[0].address || arr[0].title || "").slice(0, 60),
+             pct: lo && hi && lo.price ? Math.round((hi.price - lo.price) / lo.price * 100) : 0, copy };
+  }).sort((a, b) => {
+    const sa = a.lo && a.hi && a.lo.price ? a.hi.price - a.lo.price : 0;
+    const sb = b.lo && b.hi && b.lo.price ? b.hi.price - b.lo.price : 0;
+    return sb - sa;
+  });
+
+  // ---- Изменения цен за 14 дней (вся база)
+  B.ch = (DATA.price_changes || []).map(c => Object.assign({}, c, {
+    pct: c.old_price ? (c.new_price - c.old_price) / c.old_price * 100 : 0 }));
+  B.allDrops = B.ch.filter(c => c.pct < 0);
+  B.avgDrop = B.allDrops.length ? B.allDrops.reduce((a, c) => a + c.pct, 0) / B.allDrops.length : null;
+  B.riseN = B.ch.filter(c => c.pct > 0).length;
+
+  // ---- Надёжность данных и приток (вся база)
+  B.gapRows = all.filter(r => r.yield_gap_pp != null && Math.abs(r.yield_gap_pp) > 1)
+    .sort((a, b) => Math.abs(b.yield_gap_pp) - Math.abs(a.yield_gap_pp)).slice(0, 8);
+  const snmap = {};
+  act.filter(r => !r.backfill && in7(r.first_seen)).forEach(r => { snmap[r.source] = (snmap[r.source] || 0) + 1; });
+  B.snew = Object.entries(snmap).sort((a, b) => b[1] - a[1]);
+  // свежесть — по дате публикации, где она есть
+  const freshB = [["Сегодня (24 ч)", 86400e3], ["1–3 дня", 3 * 86400e3],
+                  ["4–7 дней", 7 * 86400e3], ["старше недели", Infinity]];
+  let prev = 0;
+  B.fresh = freshB.map(([t, lim]) => {
+    const n = act.filter(r => {
+      const d = pubDate(r);
+      if (!d) return false;
+      const age = now - d.getTime();
+      return age >= prev && age < lim;
+    }).length;
+    prev = lim;
+    return [t, n];
+  });
+  B.uStats = objectsStats();
+  B.hhi = hhIndex(act);
+  // концентрация арендаторов: топ-5 сетей по всей активной базе
+  const amap = {};
+  act.forEach(r => { if (r.tenant) amap[r.tenant] = (amap[r.tenant] || 0) + 1; });
+  B.withTN = act.filter(r => r.tenant).length;
+  B.top5 = Object.entries(amap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  B.top5n = B.top5.reduce((a, [, n]) => a + n, 0);
+  BASE = B;
 }
 
-function renderOverview(rows) {
-  const act = rows.filter(r => r.status === "active");
-  const areas = act.filter(r => r.area).map(r => r.area);
-  const ppm = act.filter(r => r.price_per_m2).map(r => r.price_per_m2);
-  const pbs = act.filter(r => r.payback_years).map(r => r.payback_years);
-  const totalArea = areas.reduce((a,b)=>a+b, 0);
-  const avgPpm = ppm.length ? ppm.reduce((a,b)=>a+b,0)/ppm.length : null;
-  const medPpm = median(ppm);
-  const portfolio = act.filter(r => r.price).reduce((a,r)=>a+r.price, 0);
-  const medPb = median(pbs);
-  const fmtA = v => v >= 1000 ? (v/1000).toFixed(1) + " тыс. м²" : Math.round(v) + " м²";
-  const fmtBig = v => v >= 1e9 ? (v/1e9).toFixed(1) + " млрд ₽" : fmtM(v);
+// Величины «по выборке». Считаются один раз на каждое изменение фильтров, а
+// вкладки аналитики печатаются из этого контекста — при переключении вкладки
+// ничего не пересчитывается.
+function buildCtx(rows) {
+  const B = BASE, act = B.act, sel = rows.filter(r => r.status === "active");
+  const c = { act, sel, filtered: sel.length !== act.length };
+  const realY = arr => arr.filter(r => isReal(r) && r.yield_pct > 0);
 
-  document.getElementById("anaTiles").innerHTML = [
-    [act.length ? fmtA(totalArea) : "—", "общая площадь"],
-    [medPpm ? Math.round(medPpm).toLocaleString("ru-RU") + " ₽" : "—",
-     "медианная ₽/м²" + (avgPpm ? " · ср. " + Math.round(avgPpm).toLocaleString("ru-RU") : "")],
-    [portfolio ? fmtBig(portfolio) : "—", "стоимость выборки"],
-    [medPb ? medPb.toFixed(1) + " лет" : "—", "медианная окупаемость"],
-  ].map(([v,t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
-  document.getElementById("anaTiles2").innerHTML = [
-    [act.length, "объявлений"],
-    [objectsStats().unique, "уникальных объектов"],
-    [objectsStats().duplicates, "повторных объявлений"],
-    [act.filter(r => r.anchor_tenant).length, "якорных"],
-    [new Set(act.filter(r => r.tenant).map(r => r.tenant)).size, "сетей/брендов"],
-    [act.filter(r => r.rent_derived).length, "аренда расчётная"],
-  ].map(([v,t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
+  // ---- Ключевые показатели ----
+  c.ppmAll = sel.filter(r => r.price_per_m2 > 0);
+  c.ppmMean = tmean(c.ppmAll.map(r => r.price_per_m2));
+  c.ppmMed = median(c.ppmAll.map(r => r.price_per_m2));
+  // аренда за метр — только по фактической ставке: выведенная из окупаемости — допущение
+  c.rentAll = sel.filter(r => r.rent_month > 0 && !r.rent_derived && r.area > 0);
+  const rentM2 = c.rentAll.map(r => r.rent_month / r.area);
+  c.rentMean = tmean(rentM2);
+  c.rentMed = median(rentM2);
+  // уникальные объекты выборки (одно объявление на объект): площадь — по ним,
+  // чтобы один объект у двух брокеров не считался дважды; дальше по ним же
+  // считаются сводка, скринер и карта «цена метра × доходность»
+  c.objs = pickObj(sel);
+  c.objAreas = c.objs.map(r => r.area).filter(a => a > 0);
+  c.areaTotal = c.objAreas.reduce((a, b) => a + b, 0);
+  c.pbRealMed = median(sel.filter(r => r.payback_years > 0 && r.rent_month > 0 && !r.rent_derived).map(r => r.payback_years));
+  c.pbDerMed = median(sel.filter(r => r.payback_years > 0 && r.rent_derived).map(r => r.payback_years));
+  const tCnt = {};
+  sel.forEach(r => { if (r.tenant) tCnt[r.tenant] = (tCnt[r.tenant] || 0) + 1; });
+  c.tRank = Object.entries(tCnt).sort((a, b) => b[1] - a[1]);
+  c.tSum = c.tRank.reduce((s, t) => s + t[1], 0);
+  c.aRank = B.AREA_BUCKETS.map(([label, a, b]) =>
+      [label, sel.filter(r => r.area > 0 && r.area >= a && r.area < b).length])
+    .sort((x, y) => y[1] - x[1]);
+  c.aSum = c.aRank.reduce((s, a) => s + a[1], 0);
 
-  // панели-фильтры считают выборку без собственного фильтра — списки остаются полными
-  const actT = (state.tenant ? filtered("tenant") : rows).filter(r => r.status === "active");
-  const actS = (state.seg != null ? filtered("seg") : rows).filter(r => r.status === "active");
-  const tmap = {};
-  actT.forEach(r => { if (r.tenant) tmap[r.tenant] = (tmap[r.tenant]||0)+1; });
-  const tAll = Object.entries(tmap).sort((a,b) => b[1]-a[1]);
-  const top = tAll.slice(0, 15);
-  const tmax = top.length ? top[0][1] : 1;
-  document.getElementById("anaTenants").innerHTML = top.length
-    ? top.map(([name, n]) =>
-        `<div class="trow act${state.tenant === name ? " on" : ""}" data-t="${esc(name)}">
-           <div class="name">${esc(name)}</div>
-           <div class="bar m"><i style="width:${Math.round(n/tmax*100)}%"></i><span>${n}</span></div>
-         </div>`).join("")
-      : `<div class="hint">В выборке нет объектов с указанным арендатором</div>`;
-  document.getElementById("aTenAll2").innerHTML = tAll.length
-    ? tAll.map(([name, n]) =>
-        `<div class="trow act${state.tenant === name ? " on" : ""}" data-t="${esc(name)}">
-           <div class="name">${esc(name)}</div>
-           <div class="bar"><i style="width:${Math.round(n/tAll[0][1]*100)}%"></i><span>${n}</span></div>
-         </div>`).join("")
-      : `<div class="hint">—</div>`;
-  document.querySelectorAll("#anaTenants .trow, #aTenAll2 .trow").forEach(el =>
-    el.addEventListener("click", () => {
-      // повторный тап по активной сети снимает фильтр
-      setTenantTap(state.tenant === el.dataset.t ? "" : el.dataset.t);
-      refresh(true);
-      afterAnaFilter();
-    }));
+  // ---- Скринер возможностей: уникальные объекты с фактической ставкой,
+  // доходность которых выше, чем у объектов того же чека, а метр дешевле, чем
+  // у объектов того же размера (Москва/МО отдельно). Балл — прозрачная сумма
+  // четырёх слагаемых (веса — в подсказке панели). Скринер ранжирует
+  // объявления для разбора и не заменяет проверку ставки, договора и лота.
+  c.cand = [];
+  c.objs.forEach(r => {
+    if (!(r.price > 0 && r.area >= 20 && isReal(r) && r.yield_pct > 0 && r.price_per_m2 > 0)) return;
+    const bm = B.bench(r);
+    if (!bm || r.price_per_m2 < bm.p * 0.3 || r.yield_pct > 30) return;   // явная ошибка цены или ставки
+    const dy = r.yield_pct - bm.y;                 // п.п. к медиане чека
+    const disc = 1 - r.price_per_m2 / bm.p;        // доля от медианы метра в своём размере
+    const warn = [];
+    // нетипично высокой доходности балл почти не даёт: до проверки ставки
+    // это не преимущество, а вопрос к продавцу
+    const dyEff = r.yield_pct > YIELD_HIGH ? Math.min(dy, 1.5) : dy;
+    if (r.yield_pct > YIELD_HIGH) warn.push("доходность выше 15% — проверить ставку и срок договора аренды");
+    if (disc > 0.4) warn.push("метр на 40%+ дешевле, чем у объектов того же размера, — обычно причина в лоте, доме или данных");
+    const tenantPts = r.anchor_tenant ? 30 : r.tenant ? 20 : r.has_tenant ? 12 : 0;
+    const metroPts = r.metro_min == null ? 0 : r.metro_min <= 5 ? 20 : r.metro_min <= 10 ? 14 : r.metro_min <= 15 ? 8 : 0;
+    // каждое предупреждение — минус 10 баллов: карточка с вопросом к данным
+    // не должна стоять выше чистой возможности с теми же цифрами
+    const score = Math.round((Math.max(-3, Math.min(3, dyEff)) + 3) / 6 * 35 +
+                             (Math.max(-0.3, Math.min(0.3, disc)) + 0.3) / 0.6 * 15 +
+                             tenantPts + metroPts) - 10 * warn.length;
+    c.cand.push({ r, bm, dy, disc, score, warn, better: dy >= 1 && disc >= 0.1 && !warn.length });
+  });
+  // при равном балле выше — чистые возможности, затем сумма «доходность + скидка метра»
+  c.cand.sort((a, b) => b.score - a.score || (b.better - a.better) || (b.dy + 5 * b.disc) - (a.dy + 5 * a.disc));
+  c.betterN = c.cand.filter(x => x.better).length;
 
-  // полнота данных по источникам
-  const smap0 = {};
-  act.forEach(r => { (smap0[r.source] = smap0[r.source]||[]).push(r); });
-  document.getElementById("aComp2").innerHTML = Object.entries(smap0)
-    .sort((a,b) => b[1].length - a[1].length).map(([s, arr]) => {
-      const n = arr.length;
-      const p = f => Math.round(arr.filter(f).length / n * 100);
-      return `<div class="trow"><div class="name" style="white-space:normal">
-         <b style="color:var(--accent)">${esc(s)}</b> (${n} шт)
-         <div class="hint">цена ${p(r => r.price)}% · площадь ${p(r => r.area)}% · аренда ${p(r => r.rent_month)}% · ` +
-         `метро ${p(r => r.metro)}% · арендатор ${p(r => r.tenant || r.has_tenant)}%</div>
-       </div></div>`;
-    }).join("") +
-    `<div class="hint">«—» в карточках — поле не публикуется источником</div>`;
+  // ---- Арендаторы. Выборка — без фильтра по самой сети: список остаётся
+  // полным, активная сеть подсвечена.
+  c.selT = (state.tenant ? filtered("tenant") : rows).filter(r => r.status === "active");
+  c.tmap = {};
+  c.selT.forEach(r => { if (r.tenant) (c.tmap[r.tenant] = c.tmap[r.tenant] || []).push(r); });
+  c.tAll = Object.entries(c.tmap).map(([t, arr]) => [t, arr.length]).sort((a, b) => b[1] - a[1]);
 
-  // Лестница: до 100 млн шаг 10, выше — 50 млн.
-  // Отдельный массив от сегментов выбросов (segRanges ниже): там 4 широких
-  // диапазона, потому что медиана в узких сегментах нестабильна.
-  // сегменты — общий список SEGS_FINE (по ним же работает фильтр по тапу)
-  const segCount = ([, a, b]) => actS.filter(r => r.price != null &&
-    r.price >= a * 1e6 && (b === Infinity || r.price < b * 1e6)).length;
-  const scounts = SEGS_FINE.map(sg => [sg[0], segCount(sg)]);
-  const smax = Math.max(1, ...scounts.map(s => s[1]));
-  document.getElementById("anaPrice").innerHTML = scounts.map(([t, n], i) =>
+  // ---- Ценовые сегменты: при активном сегменте выборка считается без ценовых
+  // границ: распределение остаётся видно целиком, активный диапазон подсвечен
+  c.selS = (state.seg != null ? filtered("seg") : rows).filter(r => r.status === "active");
+  c.scounts = SEGS_FINE.map(sg => [sg[0], c.selS.filter(r => inSeg(r, sg)).length]);
+
+  // ---- Топ-20 метро: сколько предложений и с какими деньгами
+  const mmap = {};
+  sel.forEach(r => {
+    if (!r.metro) return;
+    const st = r.metro.split(",")[0].trim();
+    if (!st) return;
+    const v = mmap[st] = mmap[st] || { n: 0, ys: [], pp: [] };
+    v.n++;
+    if (isReal(r) && r.yield_pct > 0) v.ys.push(r.yield_pct);
+    if (r.price_per_m2 > 0) v.pp.push(r.price_per_m2);
+  });
+  c.metro = Object.entries(mmap)
+    .map(([s, v]) => ({ s, n: v.n, y: v.ys.length >= 3 ? median(v.ys) : null, ppm: median(v.pp) }))
+    .sort((a, b) => b.n - a.n).slice(0, 20);
+
+  // ---- Города: над списком два итога — Москва и Подмосковье
+  const cityStat = arr => {
+    const ry = realY(arr);
+    return { n: arr.length, y: ry.length >= 10 ? median(ry.map(r => r.yield_pct)) : null,
+             ppm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)) };
+  };
+  c.regs = [["Москва", cityStat(sel.filter(isMsk))], ["Подмосковье", cityStat(sel.filter(r => !isMsk(r)))]];
+  const cmap = {};
+  sel.forEach(r => {
+    if (!r.city) return;
+    (cmap[r.city] = cmap[r.city] || []).push(r);
+  });
+  c.cities = Object.entries(cmap).filter(([cName]) => cName !== "Москва")
+    .map(([cName, arr]) => Object.assign({ c: cName }, cityStat(arr)))
+    .sort((a, b) => b.n - a.n).slice(0, 20);
+  c.cmax = Math.max(1, ...c.regs.map(x => x[1].n), ...c.cities.map(x => x.n));
+
+  // ---- Цена уже снижена: активные объявления, у которых последнее изменение —
+  // снижение на правдоподобные 3–30% (крупнее — почти всегда исправление
+  // ошибки цены). С недавних снижений торг обычно начинается, поэтому список —
+  // по свежести; медиана скидки — насколько заявленная цена выше той, на
+  // которую продавец уже согласился.
+  c.cutNow = sel.filter(r => r.prev_price > r.price && r.price > 0)
+    .map(r => ({ r, cut: (1 - r.price / r.prev_price) * 100 }))
+    .filter(x => x.cut >= 3 && x.cut <= 30)
+    .sort((a, b) => (b.r.price_changed_at || "").localeCompare(a.r.price_changed_at || "") || b.cut - a.cut);
+  c.cutMed = median(c.cutNow.map(x => x.cut));
+
+  // ---- ₽/м² по размерам с шагом 50: цена, метр, аренда за м², доходность и окупаемость
+  const sizeB = [[0, 50], [50, 100], [100, 150], [150, 200], [200, 250], [250, 300], [300, Infinity]];
+  const sLabel = ([a, b]) => a === 0 ? "до " + b + " м²" :
+    (b === Infinity ? "от " + a + " м²" : a + "–" + b + " м²");
+  c.sizeRows = sizeB.map(([a, b]) => {
+    const arr = sel.filter(r => r.area != null && r.area >= a && (b === Infinity || r.area < b));
+    // аренда, доходность и окупаемость — только по фактической ставке (не менее 3 объектов)
+    const ry = realY(arr), ok = ry.length >= 3;
+    return { label: sLabel([a, b]), n: arr.length,
+             ppm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)),
+             mp: median(arr.filter(r => r.price > 0).map(r => r.price)),
+             my: ok ? median(ry.map(r => r.yield_pct)) : null,
+             pb: ok ? median(ry.filter(r => r.payback_years > 0).map(r => r.payback_years)) : null,
+             rm: ok ? median(ry.filter(r => r.area > 0).map(r => r.rent_month / r.area)) : null };
+  });
+
+  // ---- Матрица сегментов: крупный чек → что он приносит покупателю — медианы
+  // цены, метра, доходности и окупаемости по фактической ставке, доля
+  // объявлений с федеральной сетью. Шаг крупный (6 сегментов): в узких
+  // диапазонах объектов с фактической ставкой мало, и медиана шумит.
+  c.mRows = SEG6.map(sg => {
+    const arr = sel.filter(r => inSeg(r, sg));
+    const ry = realY(arr), ok = ry.length >= 5;
+    return { sg, n: arr.length, ny: ry.length,
+             price: median(arr.filter(r => r.price > 0).map(r => r.price)),
+             ppm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)),
+             y: ok ? median(ry.map(r => r.yield_pct)) : null,
+             pb: ok ? median(ry.filter(r => r.payback_years > 0).map(r => r.payback_years)) : null,
+             anch: arr.filter(r => r.anchor_tenant).length };
+  });
+  const yVals = c.mRows.map(m => m.y).filter(v => v != null);
+  c.yBest = yVals.length > 1 ? Math.max(...yVals) : null;
+  c.yWorst = yVals.length > 1 ? Math.min(...yVals) : null;
+
+  // ---- Тепловая матрица: площадь × цена → медианная доходность
+  const aB = [[0, 50], [50, 100], [100, 200], [200, Infinity]];
+  const pB = [[0, 20e6], [20e6, 50e6], [50e6, 100e6], [100e6, Infinity]];
+  c.heatCells = [];
+  for (let ai = 0; ai < 4; ai++) {
+    for (let pi = 0; pi < 4; pi++) {
+      const inCell = sel.filter(r => r.area != null && r.area >= aB[ai][0] &&
+        (aB[ai][1] === Infinity || r.area < aB[ai][1]) &&
+        r.price != null && r.price >= pB[pi][0] &&
+        (pB[pi][1] === Infinity || r.price < pB[pi][1]));
+      const ys = realY(inCell).map(r => r.yield_pct);
+      c.heatCells.push({ ai, pi, med: median(ys), n: ys.length, nAll: inCell.length });
+    }
+  }
+  c.allMed = median(realY(sel).map(r => r.yield_pct));
+
+  // ---- Экстремумы выборки
+  const withPrice = sel.filter(r => r.price && r.status === "active");
+  c.extremes = [
+    ["💰 Самый дорогой", [...withPrice].sort((a, b) => b.price - a.price)[0]],
+    ["🪙 Самый дешёвый", [...withPrice].sort((a, b) => a.price - b.price)[0]],
+    ["📈 Макс. доходность", [...realY(sel)].sort((a, b) => b.yield_pct - a.yield_pct)[0]],
+    ["📐 Макс. площадь", [...sel.filter(r => r.area)].sort((a, b) => b.area - a.area)[0]],
+  ].filter(x => x[1]);
+
+  // ---- Выбросы ₽/м²: ниже медианы своего широкого чека на 30%+; вверх —
+  // на порядок выше медианы (почти всегда ошибка цены или площади): втрое
+  // дороже медианы — это нормальный центр Москвы, таких объявлений 700+
+  c.segMed = {};
+  SEG4.forEach(sg => {
+    c.segMed[sg[0]] = median(sel.filter(r => inSeg(r, sg) && r.price_per_m2 > 0).map(r => r.price_per_m2));
+  });
+  const segName = r => { const sg = segOf(r, SEG4); return sg ? sg[0] : null; };
+  const lowAll = sel.filter(r => {
+    const t = segName(r);
+    return r.price_per_m2 > 0 && t && c.segMed[t] && r.price_per_m2 < c.segMed[t] * 0.7;
+  });
+  c.lowOutN = lowAll.length;      // для итогов: сколько объявлений с метром на 30%+ дешевле медианы чека
+  c.outliers = lowAll.slice().sort((a, b) => (a.price_per_m2 || 0) - (b.price_per_m2 || 0)).slice(0, 8);
+  c.upOutliers = sel.filter(r => {
+    const t = segName(r);
+    return r.price_per_m2 > 0 && t && c.segMed[t] && r.price_per_m2 > c.segMed[t] * 10;
+  }).sort((a, b) => (b.price_per_m2 || 0) - (a.price_per_m2 || 0)).slice(0, 5);
+  c.upOutN = sel.filter(r => {
+    const t = segName(r);
+    return r.price_per_m2 > 0 && t && c.segMed[t] && r.price_per_m2 > c.segMed[t] * 10;
+  }).length;
+
+  // ---- Источники (по выборке)
+  const smap = {};
+  sel.forEach(r => { (smap[r.source] = smap[r.source] || []).push(r); });
+  c.srcTable = Object.entries(smap).map(([s, arr]) => {
+    // возраст по дате публикации, где она есть, иначе по дате обнаружения
+    const ages = arr.map(r => pubDate(r)).filter(Boolean).map(d => (Date.now() - d.getTime()) / 864e5);
+    return { s, n: arr.length,
+             medPrice: median(arr.filter(r => r.price > 0).map(r => r.price)),
+             medPpm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)),
+             medY: median(realY(arr).map(r => r.yield_pct)),
+             anchor: Math.round(arr.filter(r => r.anchor_tenant).length / arr.length * 100),
+             medAge: median(ages) };
+  }).sort((a, b) => b.n - a.n);
+  c.compRows = c.srcTable.map(v => {
+    const arr = smap[v.s], n = arr.length;
+    const p = f => Math.round(arr.filter(f).length / n * 100);
+    return Object.assign({}, v, {
+      price: p(r => r.price), area: p(r => r.area), rent: p(r => r.rent_month),
+      metro: p(r => r.metro), tenant: p(r => r.tenant || r.has_tenant) });
+  });
+
+  // ---- Залежавшиеся: активные ≥14 дней, самые старые
+  c.agesSel = sel.map(r => pubDate(r)).filter(Boolean).map(d => (Date.now() - d.getTime()) / 864e5);
+  c.st30 = c.agesSel.filter(a => a >= 30).length;
+  c.stale = sel.filter(r => pubDate(r) && (Date.now() - pubDate(r).getTime()) >= 14 * 864e5)
+    .sort((a, b) => (pubDate(a)?.getTime() || 0) - (pubDate(b)?.getTime() || 0)).slice(0, 10);
+
+  // ---- Распределение доходности: все объекты с доходностью и внутри — доля
+  // с фактической ставкой (остальное — расчёт из заявленной окупаемости)
+  const yb = [["< 8%", v => v != null && v < 8],
+              ["8–10%", v => v != null && v >= 8 && v < 10],
+              ["10–12%", v => v != null && v >= 10 && v < 12],
+              ["12%+", v => v != null && v >= 12],
+              ["без данных", v => v == null]];
+  const ys = sel.map(r => r.yield_pct), ysR = realY(sel).map(r => r.yield_pct);
+  c.yrows = yb.map(([t, f]) => [t, ys.filter(f).length, ysR.filter(f).length]);
+
+  // ---- Станции с высокой доходностью: ≥5 объектов с фактической ставкой —
+  // по одной-двум карточкам медиана говорит о продавце, а не о районе
+  const m2y = {};
+  sel.forEach(r => {
+    if (!r.metro || !isReal(r) || !(r.yield_pct > 0)) return;
+    const st = r.metro.split(",")[0].trim();
+    if (!st) return;
+    const v = m2y[st] = m2y[st] || { ys: [], pp: [] };
+    v.ys.push(r.yield_pct);
+    if (r.price_per_m2 > 0) v.pp.push(r.price_per_m2);
+  });
+  c.allMedY = median(ysR);
+  c.mYield = Object.entries(m2y)
+    .filter(([, v]) => v.ys.length >= 5)
+    .map(([s, v]) => ({ s, med: median(v.ys), n: v.ys.length, ppm: median(v.pp) }))
+    .sort((a, b) => b.med - a.med).slice(0, 20);
+
+  // ---- Сколько стоит близость к метро: время пешком → медианы цены метра,
+  // аренды за м² и доходности по фактической ставке. Считают только
+  // объявления с известным временем (invest7, malina, soulestate).
+  const MWD = [["до 5 мин", 0, 5], ["6–10 мин", 6, 10], ["11–15 мин", 11, 15], ["16–20 мин", 16, 20], ["более 20 мин", 21, Infinity]];
+  c.wdRows = MWD.map(([t, a, b]) => {
+    const arr = sel.filter(r => r.metro_min != null && r.metro_min >= a && r.metro_min <= b);
+    const ry = realY(arr), ok = ry.length >= 10;
+    return { t, n: arr.length,
+             ppm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)),
+             rm: ok ? median(ry.filter(r => r.area > 0).map(r => r.rent_month / r.area)) : null,
+             y: ok ? median(ry.map(r => r.yield_pct)) : null };
+  });
+  c.wdN = sel.filter(r => r.metro_min != null).length;
+
+  // ---- Сводка для инвестора: выводы числами — из величин, уже посчитанных
+  // для панелей, чтобы цифры сводки и панелей совпадали. Без фильтров выборка —
+  // вся база; с фильтром показано отличие от всей базы.
+  c.yAll = ysR;
+  c.yMed = median(ysR);
+  c.baseY = median(realY(act).map(r => r.yield_pct));
+  c.basePpm = median(act.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2));
+  // объём — без карточек с ошибочной ценой
+  c.junkN = c.objs.filter(B.isJunkPrice).length;
+  c.objPrices = c.objs.filter(r => r.price > 0 && !B.isJunkPrice(r)).map(r => r.price).sort((a, b) => a - b);
+  c.volume = c.objPrices.reduce((a, b) => a + b, 0);
+  c.objRealN = c.objs.filter(isReal).length;
+  // для вывода «самый доходный чек» нужно не меньше 15 объектов с фактической
+  // ставкой: на пяти медиана говорит о продавцах, а не о сегменте
+  c.segOk = c.mRows.filter(m => m.y != null && m.ny >= 15);
+  c.segBest = c.segOk.reduce((a, m) => !a || m.y > a.y ? m : a, null);
+  c.segWorst = c.segOk.reduce((a, m) => !a || m.y < a.y ? m : a, null);
+  c.regsOk = c.regs.filter(x => x[1].n > 0);
+  c.ppmMsk = c.regsOk.length ? c.regsOk[0][1].ppm : null;
+  c.ppmMo = c.regsOk[1] ? c.regsOk[1][1].ppm : null;
+  c.tN = sel.filter(r => r.tenant).length;
+  c.aN = sel.filter(r => r.anchor_tenant).length;
+  c.tTop = c.tRank[0];
+  c.tTopY = c.tTop ? median(realY(sel.filter(r => r.tenant === c.tTop[0])).map(r => r.yield_pct)) : null;
+  c.yAnch = median(realY(sel.filter(r => r.anchor_tenant)).map(r => r.yield_pct));
+  c.yNoT = median(realY(sel.filter(r => !r.has_tenant)).map(r => r.yield_pct));
+  c.gap5 = sel.filter(r => r.yield_gap_pp != null && Math.abs(r.yield_gap_pp) > 5).length;
+  c.hiY = sel.filter(r => isReal(r) && r.yield_pct > YIELD_HIGH).length;
+  c.derN = sel.filter(r => r.rent_derived && r.yield_pct > 0).length;
+  // ---- Сигналы рынка, глубокие параметры для решений и данные графиков —
+  // общие расчёты с дашбордом (shared.js): цифры итогов не расходятся
+  Object.assign(c, marketSignals(B));
+  c.x = extraMetrics(c, B);
+  c.CH = chartRows(c.x, Object.assign({}, c, { uStats: B.uStats }), B);
+  return c;
+}
+
+// ---------- вкладки аналитики: каждая печатается из готового контекста ----------
+// (при переключении вкладки ничего не пересчитывается)
+let curTab = "market";   // первая вкладка; сводка — последняя
+const RENDER = { summary: renderSummary, market: renderMarket, prices: renderPrices, geo: renderGeo,
+                 tenants: renderTenants, trade: renderTrade, data: renderData };
+function renderTab() {
+  if (CTX && RENDER[curTab]) RENDER[curTab]();
+}
+// графики вкладки — общая с дашбордом разметка и подсказки (340 — ширина узкой панели)
+const putCharts = (c, ids) => ids.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = chartHtml(id, c.CH, c.x, c.yMed, 340);
+});
+// «в списке» — показать объекты по адресу в общем списке (аналитика сворачивается)
+function showInList(q) {
+  state.q = q;
+  document.getElementById("q").value = q;
+  refresh(true);
+  afterAnaFilter();
+}
+function bindShow(root) {
+  root.querySelectorAll(".show").forEach(el =>
+    el.addEventListener("click", () => showInList(el.dataset.q)));
+}
+
+// ---- Сводка для инвестора (последняя вкладка): ключевые цифры, сигналы рынка
+// и все выводы аналитики числами — общие расчёты с дашбордом, чтобы цифры
+// итогов и панелей (в обоих программах) не расходились
+function renderSummary() {
+  const c = CTX, B = BASE;
+  document.getElementById("aSumLead").textContent = c.sel.length
+    ? `по выборке: ${nAnn(c.sel.length)}, уникальных объектов — ${nObj(c.objs.length)}` +
+      (c.filtered ? ` · вся база для сравнения: ${nAnn(c.act.length)}` : "")
+    : "в выборке нет активных объявлений";
+  document.getElementById("aSumKpi").innerHTML = c.sel.length
+    ? summaryKpi(c.x, c, B).map(([v, t, cls]) => `<div class="kpi ${cls}"><b>${v}</b><span>${t}</span></div>`).join("") : "";
+  const li = (k, html, scope) => `<div class="ai"><span class="k">${k}${scope ? `<em>${scope}</em>` : ""}</span><div class="v">${html}</div></div>`;
+  const sig = `<div class="ai"><span class="k">Сигналы рынка<em>вся база</em></span><div class="v">
+      <div class="verdict">${c.verdict}</div>` +
+    c.sig.map(([name, dir, txt]) => `<div class="sigrow"><div class="t"><b>${name}</b>
+        <span class="dir ${dir > 0 ? "buyer" : dir < 0 ? "seller" : "neu"}">${
+          dir > 0 ? "в пользу покупателя" : dir < 0 ? "в пользу продавца" : "нейтрально"}</span></div>
+        <div class="x">${txt}</div></div>`).join("") + `</div></div>`;
+  const stack = c.sel.length && c.x.volTotal
+    ? `<div class="ai"><span class="k">Структура объёма по чекам<em>без ошибочных цен</em></span><div class="v">${chartStack(c.CH.volSeg)}</div></div>` : "";
+  const groups = c.sel.length ? summaryGroups(c.x, c, B) : [];
+  document.getElementById("aSummary").innerHTML = sig + stack + groups.map((g, i) =>
+    `<div class="agroup${i ? "" : " first"}" data-g="${i}">${g[0]}</div>` + g[1].map(([k, html, scope]) => li(k, html, scope)).join("")).join("");
+  // переходы по группам: выводов больше двух десятков, листать все — долго
+  const nav = document.getElementById("aSumNav");
+  nav.innerHTML = groups.map((g, i) => `<span data-g="${i}">${g[0]}</span>`).join("");
+  nav.style.display = groups.length ? "" : "none";
+  nav.querySelectorAll("span").forEach(el => el.addEventListener("click", () => {
+    document.querySelector(`#aSummary .agroup[data-g="${el.dataset.g}"]`)
+      .scrollIntoView({ behavior: "smooth", block: "start" });
+    nav.querySelectorAll("span").forEach(x => x.classList.toggle("on", x === el));
+  }));
+}
+
+// ---- Рынок и решения: ключевые показатели, скринер, карта, матрица, распределение
+function renderMarket() {
+  const c = CTX;
+  putCharts(c, ["aSegChart", "aRentSeg", "aIncome", "aYieldChart"]);
+  const tile = (lbl, big, sub) => `<div><span class="lbl">${lbl}</span><b>${big}</b><span class="sub">${sub}</span></div>`;
+  document.getElementById("aKey").innerHTML = [
+    tile("Средняя ставка продажи за м²", rub(c.ppmMean),
+      c.ppmAll.length ? `медиана ${rub(c.ppmMed)} · ${nAnn(c.ppmAll.length)}`
+                     : "в выборке нет объектов с ценой и площадью"),
+    tile("Средняя ставка аренды за м²", rub(c.rentMean),
+      c.rentAll.length ? `за м² в месяц · медиана ${rub(c.rentMed)}<br>в год ≈ ${fmt(Math.round(c.rentMean * 12 / 1000))} тыс. ₽/м² · ` +
+                      `${nAnn(c.rentAll.length)} с фактической ставкой`
+                     : "в выборке нет объектов с фактической ставкой аренды"),
+    tile("Общая площадь на продажу", c.areaTotal ? fmtAreaBig(c.areaTotal) : "—",
+      c.objAreas.length ? `${nObj(c.objAreas.length)} · медианный объект ${fmt(Math.round(median(c.objAreas)))} м²`
+                       : "в выборке нет объектов с площадью"),
+    tile("Окупаемость", years(c.pbRealMed),
+      c.pbRealMed != null
+        ? `медианная по фактической ставке${c.pbDerMed != null ? ` · по заявленной продавцом ${years(c.pbDerMed)}` : ""}`
+        : "в выборке нет объектов с фактической ставкой аренды"),
+    tile("Топ арендатор", c.tRank.length ? esc(c.tRank[0][0]) : "—",
+      c.tRank.length ? `${nAnn(c.tRank[0][1])} · ${share(c.tRank[0][1] / c.tSum)} известных` +
+        (c.tRank[1] ? ` · далее ${esc(c.tRank[1][0])} ${fmt(c.tRank[1][1])}` : "")
+        : "в выборке нет объектов с арендатором"),
+    tile("Топ площадь", c.aRank.length && c.aRank[0][1] ? c.aRank[0][0] : "—",
+      c.aRank.length && c.aRank[0][1] ? `${nAnn(c.aRank[0][1])} · ${share(c.aRank[0][1] / c.aSum)}` +
+        (c.aRank[1] ? ` · далее ${c.aRank[1][0]}: ${fmt(c.aRank[1][1])}` : "")
+        : "в выборке нет объектов с площадью"),
+  ].join("") +
+    `<div class="hint" style="grid-column:1/-1;margin-top:0">средняя — без 2% крайних значений · аренда и окупаемость — только по объектам ` +
+    `с фактической ставкой · площадь — по уникальным объектам</div>`;
+
+  // Скринер возможностей (по выборке)
+  document.getElementById("aScreen").innerHTML = c.cand.length
+    ? c.cand.slice(0, 8).map(x => {
+        const r = x.r, addr = r.address || r.title || "";
+        return `<div class="srow">
+          <div class="top"><span class="sc" title="балл ${x.score} из 100">${x.score}</span>
+            <div class="a">${link(r, esc(addr || "объект"))}</div>
+            ${addr ? `<span class="show" data-q="${esc(addr.slice(0, 60))}">в списке</span>` : ""}</div>
+          <div class="m"><span><i>${fmtM(r.price)}</i></span><span>${fmt(Math.round(r.area))} м²</span>
+            <span><i>${fmtK(r.price_per_m2)}</i> ₽/м² <span class="${Math.abs(x.disc) < 0.005 ? "" : x.disc > 0 ? "up" : "dn"}">${pctTxt(-x.disc * 100)} к размеру ${x.bm.sz}</span></span>
+            <span><i>${f1(r.yield_pct)}%</i> <span class="${Math.abs(x.dy) < 0.05 ? "" : x.dy > 0 ? "up" : "dn"}">${ppTxt(x.dy)} к чеку ${x.bm.sg}</span></span>
+            <span>${r.payback_years > 0 ? "окупаемость " + years(r.payback_years) : "—"}</span>
+            <span>${r.tenant ? "⚓ " + esc(r.tenant) : r.has_tenant ? "арендатор есть" : "без арендатора"}</span>
+            ${r.metro ? `<span>м. ${esc(r.metro.split(",")[0].trim())}${r.metro_min != null ? " · " + r.metro_min + " мин" : ""}</span>` : ""}</div>
+          ${x.warn.length ? `<div class="warn">⚠ ${x.warn.map(esc).join(" · ")}</div>` : ""}</div>`;
+      }).join("") +
+      `<div class="hint">${nObj(c.cand.length)} с фактической ставкой, площадью от 20 м² и эталоном рынка · ` +
+      `заметно доходнее объектов своего чека (на 1+ п.п.) при метре на 10%+ дешевле, чем у объектов того же размера, без предупреждений — <b>${nObj(c.betterN)}</b><br>` +
+      `балл 0–100 = доходность против медианы чека (0–35) + цена метра против медианы размера (0–15) + ` +
+      `арендатор (федеральная сеть 30 · другой 20 · не назван 12) + метро (до 5 мин 20 · до 10 — 14 · до 15 — 8) − 10 за каждое предупреждение · ` +
+      `эталоны — вся база, уникальные объекты, Москва и МО отдельно · отбор по объявлению: ставку, договор и лот проверять в карточке</div>`
+    : `<div class="hint">В выборке нет объектов с фактической ставкой аренды, площадью от 20 м² и эталоном рынка</div>`;
+  bindShow(document.getElementById("aScreen"));
+
+  // Цена метра × доходность (по выборке): каждая точка — уникальный объект
+  // с фактической ставкой (тот же отбор, что в скринере). Ось цены —
+  // логарифмическая: метр различается в десятки раз. Всё выше и левее медиан —
+  // объекты доходнее рынка при более дешёвом метре.
+  const box = document.getElementById("aScatter");
+  box._pts = [];
+  document.getElementById("aScatterSel").innerHTML = "";
+  box.innerHTML = (() => {
+    const P = c.cand.map(x => x.r);
+    if (P.length < 3) return `<div class="hint">Нужно хотя бы три объекта с фактической ставкой аренды</div>`;
+    const xs = P.map(r => r.price_per_m2), ys = P.map(r => r.yield_pct);
+    // шкала — по 2–98 перцентилям выборки (крайние значения — ошибки
+    // источников), но не уже чем в 4 раза по цене и 4 п.п. по доходности
+    const lo = Math.log(Math.max(50e3, qtile(xs, 0.02))), hi = Math.log(Math.min(20e6, qtile(xs, 0.98)));
+    const xa = Math.min(lo, hi - Math.log(4)), xb = Math.max(hi, lo + Math.log(4));
+    const yLo = Math.max(3, Math.floor(qtile(ys, 0.02))), yHi = Math.min(20, Math.ceil(qtile(ys, 0.98)));
+    const ya = Math.min(yLo, yHi - 4), yb = Math.max(yHi, yLo + 4);
+    const xm = median(xs), ym = median(ys);
+    const W = 340, H = 485, ML = 36, MB = 20, MT = 14, MR = 8;
+    const X = v => ML + (Math.log(v) - xa) / (xb - xa) * (W - ML - MR);
+    const Y = v => MT + (yb - v) / (yb - ya) * (H - MT - MB);
+    box._X = X; box._Y = Y;
+    const lbl = `fill="var(--muted)" font-size="8.5"`;
+    // подпись у правого края прижимается правым концом к оси — иначе срезается краем карты
+    const xLbl = v => { const x = X(v); return `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="${x > W - MR - 20 ? "end" : "middle"}" ${lbl}>${fmtK(v)}</text>`; };
+    const grid = [100e3, 200e3, 500e3, 1e6, 2e6, 5e6, 10e6]
+      .filter(v => Math.log(v) > xa && Math.log(v) < xb)
+      .map(v => `<line x1="${X(v).toFixed(1)}" y1="${MT}" x2="${X(v).toFixed(1)}" y2="${H - MB}" stroke="var(--border)"/>` + xLbl(v)).join("");
+    const ygrid = [];
+    for (let v = Math.ceil(ya / 2) * 2; v <= yb; v += 2)
+      ygrid.push(`<line x1="${ML}" y1="${Y(v).toFixed(1)}" x2="${W - MR}" y2="${Y(v).toFixed(1)}" stroke="var(--border)"/>` +
+        `<text x="${ML - 5}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" ${lbl}>${v}%</text>`);
+    // зона интереса: левее медианной цены метра и выше медианной доходности
+    const zone = `<rect x="${ML}" y="${MT}" width="${(X(xm) - ML).toFixed(1)}" height="${(Y(ym) - MT).toFixed(1)}" fill="rgba(56,193,114,.08)"/>` +
+      `<text x="${ML + 5}" y="${MT + 10}" fill="var(--green)" font-size="8.5" opacity=".9">дешевле рынка · доходнее рынка</text>`;
+    const med = `<line x1="${X(xm).toFixed(1)}" y1="${MT}" x2="${X(xm).toFixed(1)}" y2="${H - MB}" stroke="var(--accent)" stroke-dasharray="3 3" opacity=".6"/>` +
+      `<line x1="${ML}" y1="${Y(ym).toFixed(1)}" x2="${W - MR}" y2="${Y(ym).toFixed(1)}" stroke="var(--accent)" stroke-dasharray="3 3" opacity=".6"/>`;
+    // точки — три контура (по цвету), а не две тысячи узлов: карта не должна
+    // замедлять перерисовку. Тап обрабатывает общий обработчик контейнера
+    // (поиск ближайшей точки, координаты — в _pts).
+    const path = f => P.filter(f).map(r => {
+      const x = X(r.price_per_m2), y = Y(r.yield_pct).toFixed(1), rad = r.anchor_tenant ? 2.7 : 2.1;
+      return `M${(x - rad).toFixed(1)} ${y} a ${rad} ${rad} 0 1 0 ${(2 * rad).toFixed(1)} 0 a ${rad} ${rad} 0 1 0 ${(-2 * rad).toFixed(1)} 0 `;
+    }).join("");
+    const dots = `<path d="${path(r => !r.tenant)}" fill="#7d93a8" fill-opacity=".45"/>` +
+      `<path d="${path(r => r.tenant && !r.anchor_tenant)}" fill="#38c172" fill-opacity=".65"/>` +
+      `<path d="${path(r => r.anchor_tenant)}" fill="#3aa3ff" fill-opacity=".9"/>`;
+    box._pts = P.map(r => [X(r.price_per_m2), Y(r.yield_pct), r]);
+    const na = P.filter(r => r.anchor_tenant).length, nt = P.filter(r => r.tenant && !r.anchor_tenant).length;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Цена метра и доходность объектов выборки">${grid}${ygrid.join("")}${zone}${dots}${med}</svg>` +
+      `<div class="lg"><span><i style="background:#3aa3ff"></i>федеральная сеть · ${fmt(na)}</span>` +
+      `<span><i style="background:#38c172"></i>другой арендатор · ${fmt(nt)}</span>` +
+      `<span><i style="background:#7d93a8"></i>без арендатора · ${fmt(P.length - na - nt)}</span></div>` +
+      `<div class="hint">${nObj(P.length)} · тап по точке — адрес и цифры · пунктир — медианы выборки ` +
+      `(${fmtK(xm)} ₽/м² и ${f1(ym)}%) · ось цены — логарифмическая</div>`;
+  })();
+
+  // Матрица сегментов (по выборке)
+  document.getElementById("aMatrix").innerHTML =
+    `<table class="heat mx"><tr><th>Чек</th><th>Цена</th><th>₽/м²</th><th>Дох.</th><th>Окуп.</th><th>С сетью</th></tr>` +
+    c.mRows.map(m => `<tr><th>${m.sg[0]}<br><span class="src">${fmt(m.n)} · факт ${m.ny}</span></th>
+      <td>${m.price != null ? fmtM(m.price) : "—"}</td><td>${m.ppm != null ? fmtK(m.ppm) : "—"}</td>
+      <td class="${c.yBest != null && m.y === c.yBest ? "low" : c.yWorst != null && m.y === c.yWorst ? "hi" : ""}">${m.y != null ? "<b>" + f1(m.y) + "%</b>" : "—"}</td>
+      <td>${m.pb != null ? f1(m.pb) + " л." : "—"}</td><td>${m.n ? Math.round(m.anch / m.n * 100) + "%" : "—"}</td></tr>`).join("") +
+    `</table><div class="hint">объявлений в чеке · «факт» — из них с фактической ставкой · доходность и окупаемость — медианы по фактической ставке ` +
+    `(не менее 5 объектов, «факт» — их число) · зелёное — самый доходный чек, жёлтое — наименее · ` +
+    `«с сетью» — доля объявлений с федеральным арендатором</div>`;
+
+  // Распределение доходности (по выборке)
+  const ymax = Math.max(1, ...c.yrows.map(x => x[1]));
+  document.getElementById("aYieldHist").innerHTML = c.yrows.map(([t, n, nr]) =>
+    barRow(t + " — " + fmt(n) + (nr ? " · факт " + fmt(nr) : ""), n, ymax)).join("") +
+    `<div class="hint">из ${nObj(c.sel.length)} выборки · «факт» — с фактической ставкой` +
+    (c.yAll.length ? `, её квартили: ${f1(qtile(c.yAll, 0.25))} / ${f1(c.yMed)} / ${f1(qtile(c.yAll, 0.75))}%` : "") +
+    `</div>`;
+}
+
+// Карта «цена метра × доходность»: тап по карте — ближайшая точка (в её
+// координатах ставится кольцо), под картой — карточка объекта
+(() => {
+  const box = document.getElementById("aScatter");
+  const mark = r => {
+    const svg = box.querySelector("svg");
+    if (!svg) return;
+    let el = svg.querySelector(".scmark");
+    if (!r) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      el.setAttribute("class", "scmark");
+      el.setAttribute("r", "5.5");
+      el.setAttribute("fill", "none");
+      el.setAttribute("stroke", "#fff");
+      el.setAttribute("stroke-width", "1.6");
+      svg.appendChild(el);
+    }
+    el.setAttribute("cx", box._X(r.price_per_m2).toFixed(1));
+    el.setAttribute("cy", box._Y(r.yield_pct).toFixed(1));
+  };
+  box.addEventListener("click", e => {
+    const svg = box.querySelector("svg"), pts = box._pts || [];
+    const selBox = document.getElementById("aScatterSel");
+    let best = null;
+    if (svg && pts.length && svg.getScreenCTM()) {
+      const p = svg.createSVGPoint();
+      p.x = e.clientX; p.y = e.clientY;
+      const q = p.matrixTransform(svg.getScreenCTM().inverse());
+      let bd = 14 * 14;                     // радиус тапа — 14 единиц карты
+      for (const [x, y, r] of pts) {
+        const d = (x - q.x) ** 2 + (y - q.y) ** 2;
+        if (d < bd) { bd = d; best = r; }
+      }
+    }
+    if (!best) { selBox.innerHTML = ""; mark(null); return; }
+    mark(best);
+    selBox.innerHTML = `<div class="scsel"><b>${esc(best.address || best.title || "объект")}</b>
+      <div class="d">${fmtM(best.price)} · ${fmt(Math.round(best.area))} м² · ${fmt(Math.round(best.price_per_m2))} ₽/м² · ${f1(best.yield_pct)}%` +
+      `${best.rent_month ? " · аренда " + fmt(Math.round(best.rent_month)) + " ₽/мес" : ""}${best.tenant ? " · " + esc(best.tenant) : ""}` +
+      `${best.metro ? " · м. " + esc(best.metro.split(",")[0].trim()) : ""}</div>
+      <div class="scbtns">${best.url ? `<a href="${esc(best.url)}" target="_blank" rel="noopener">Открыть объявление ↗</a>` : ""}` +
+      `${(best.address || best.title) ? `<span class="show" data-q="${esc((best.address || best.title).slice(0, 60))}">в списке</span>` : ""}</div></div>`;
+    bindShow(selBox);
+  });
+})();
+
+// ---- Цена: сегменты и размеры
+function renderPrices() {
+  const c = CTX;
+  putCharts(c, ["aPpmHist", "aSizeChart", "aSizeYield"]);
+  // Лестница: до 100 млн шаг 10, выше — 50 млн (общий список SEGS_FINE — по ним
+  // же работает фильтр по тапу)
+  const smax = Math.max(1, ...c.scounts.map(s => s[1]));
+  document.getElementById("anaPrice").innerHTML = c.scounts.map(([t, n], i) =>
     `<div class="trow act${state.seg === i ? " on" : ""}" data-seg="${i}">
        <div class="name">${t}</div>
-       <div class="bar"><i style="width:${Math.round(n/smax*100)}%"></i><span>${n}</span></div>
+       <div class="bar"><i style="width:${Math.round(n / smax * 100)}%"></i><span>${fmt(n)}</span></div>
      </div>`).join("") +
     `<div class="hint">тап по строке — объекты этого диапазона в списке, повторный тап — снять · ` +
-    `всего с ценой: ${scounts.reduce((a, [, n]) => a + n, 0)} из ${actS.length}</div>`;
+    `всего с ценой: ${fmt(c.scounts.reduce((a, [, n]) => a + n, 0))} из ${fmt(c.selS.length)}</div>`;
   document.querySelectorAll("#anaPrice .trow").forEach(el =>
     el.addEventListener("click", () => {
       const i = +el.dataset.seg;
@@ -610,453 +2173,339 @@ function renderOverview(rows) {
       afterAnaFilter();
     }));
 
-  const smap = {};
-  act.forEach(r => { smap[r.source] = (smap[r.source]||0)+1; });
-  const srt = Object.entries(smap).sort((a,b) => b[1]-a[1]);
-  const srtmax = Math.max(1, ...srt.map(s => s[1]));
-  document.getElementById("anaSrc").innerHTML = srt.map(([s, n]) =>
-    `<div class="trow act" data-s="${esc(s)}">
-       <div class="name">${esc(s)}</div>
-       <div class="bar"><i style="width:${Math.round(n/srtmax*100)}%"></i><span>${n}</span></div>
-     </div>`).join("");
-  document.querySelectorAll("#anaSrc .trow").forEach(el =>
+  // ₽/м² по размерам с шагом 50 — таблица: цена, метр, аренда за м², доходность, окупаемость
+  document.getElementById("prSize").innerHTML =
+    `<table class="heat mx"><tr><th>Размер</th><th>Цена</th>` +
+    `<th>₽/м²</th><th>Аренда</th><th>Дох.</th><th>Окуп.</th></tr>` +
+    c.sizeRows.map(v => `<tr><th>${v.label}<br><span class="src">${v.n || 0} шт</span></th>` +
+      `<td>${v.mp != null ? fmtM(v.mp) : "—"}</td>` +
+      `<td>${v.ppm != null ? fmtK(v.ppm) : "—"}</td>` +
+      `<td>${v.rm != null ? fmt(Math.round(v.rm)) : "—"}</td>` +
+      `<td>${v.my != null ? f1(v.my) + "%" : "—"}</td>` +
+      `<td>${v.pb != null ? f1(v.pb) + " л." : "—"}</td></tr>`).join("") +
+    `</table><div class="hint">«—» — нет объектов в диапазоне либо меньше 3 с фактической ставкой · аренда — медиана за м² в месяц, ` +
+    `доходность и окупаемость — медианы по фактической ставке</div>`;
+
+  // Тепловая матрица: площадь × цена → медианная доходность
+  const aL = ["до 50", "50–100", "100–200", "200+ м²"];
+  const pL = ["до 20", "20–50", "50–100", "100+ млн"];
+  let heat = `<table class="heat"><tr><th>площадь \\ цена</th>${pL.map(l => `<th>${l}</th>`).join("")}</tr>`;
+  const heatVals = [];
+  for (let ai = 0; ai < 4; ai++) {
+    heat += `<tr><th>${aL[ai]}</th>`;
+    for (let pi = 0; pi < 4; pi++) {
+      const x = c.heatCells.find(v => v.ai === ai && v.pi === pi);
+      if (!x || x.nAll === 0) { heat += `<td class="na">—</td>`; continue; }
+      if (x.med == null || x.n < 3) {
+        heat += `<td class="na">—<br><span class="src">${x.n}/${x.nAll} шт</span></td>`;
+        continue;
+      }
+      heatVals.push(x.med);
+      const cls = c.allMed && x.med > c.allMed * 1.1 ? "low" : (c.allMed && x.med < c.allMed * 0.9 ? "hi" : "");
+      heat += `<td class="${cls}"><b>${f1(x.med)}%</b><br><span class="src">${x.n}/${x.nAll} шт</span></td>`;
+    }
+    heat += "</tr>";
+  }
+  heat += "</table>";
+  if (heatVals.length)
+    heat += `<div class="hint">Зелёное — доходность выше средней на 10%+ · жёлтое — ниже · средняя по выборке: ${f1(c.allMed)}% · счётчик N/M — с фактической ставкой из всех в ячейке (менее 3 — «—»)</div>`;
+  document.getElementById("aHeat2").innerHTML = heat;
+
+  // Выбросы: ₽/м² ниже медианы своего широкого чека на 30%+
+  const medOf = r => { const sg = segOf(r, SEG4); return sg ? c.segMed[sg[0]] : null; };
+  const areaTxt = r => r.area != null ? String(Math.round(r.area * 10) / 10).replace(".", ",") + " м²" : "—";
+  document.getElementById("aOut2").innerHTML = (c.outliers.length
+    ? c.outliers.map(r => `<div class="trow"><div class="name wide">
+         ${link(r, esc((r.address || r.title || "").slice(0, 48)))}
+         <div class="hint">${fmtM(r.price)} · ${areaTxt(r)} · ${fmt(Math.round(r.price_per_m2))} ₽/м² (медиана сегмента ${fmt(Math.round(medOf(r) || 0))} ₽) · ${r.yield_pct ? f1(r.yield_pct) + "%" : "—"}</div>
+       </div></div>`).join("")
+    : `<div class="hint">Выбросов вниз не найдено</div>`) +
+    (c.upOutliers.length
+      ? `<div class="hint" style="margin-top:6px">в 10+ раз дороже медианы сегмента — почти всегда ошибка цены или площади в карточке:</div>` +
+        c.upOutliers.map(r => `<div class="trow"><div class="name wide">
+           ${link(r, esc((r.address || r.title || "").slice(0, 48)), "--red")}
+           <div class="hint">${fmtM(r.price)} · ${areaTxt(r)} · ${fmt(Math.round(r.price_per_m2))} ₽/м² (медиана сегмента ${fmt(Math.round(medOf(r) || 0))} ₽)</div>
+         </div></div>`).join("")
+      : "");
+
+  // Экстремумы выборки. Рядом с ценой — ₽/м²: без него лидером «самый дорогой»
+  // становится мусорное объявление источника (24 млрд за 297 м²)
+  document.getElementById("aExtremes").innerHTML = c.extremes.length
+    ? c.extremes.map(([t, r]) =>
+        `<div class="trow"><div class="name wide">${t}<br>${link(r, esc((r.address || r.title || "").slice(0, 40)))}</div>
+         <div class="cnt" style="text-align:right;white-space:normal">${[fmtM(r.price), r.area ? fmt(Math.round(r.area)) + " м²" : "",
+          r.price_per_m2 ? fmt(Math.round(r.price_per_m2)) + " ₽/м²" : "",
+          r.yield_pct ? f1(r.yield_pct) + "%" : ""].filter(Boolean).join(" · ")}</div></div>`).join("")
+    : `<div class="hint">Нет объектов с ценой</div>`;
+}
+
+// ---- Локация: Москва и Подмосковье, станции и города
+function renderGeo() {
+  const c = CTX;
+  putCharts(c, ["aCityChart", "aMetroChart"]);
+  // Города: над списком два итога — Москва и Подмосковье. Тап по итогу —
+  // фильтр «Регион» (те же границы, что в строке), тап по городу — поиск
+  const cityRow = (name, v, cls, attrs) =>
+    `<div class="trow ${cls || ""}" ${attrs || ""}>
+       <div class="name wide">${name}${v.y != null ? ` · <i>${f1(v.y)}%</i>` : ""}${v.ppm != null ? ` · ${fmtK(v.ppm)} ₽/м²` : ""}</div>
+       <div class="bar"><i style="width:${Math.round(v.n / c.cmax * 100)}%"></i><span>${fmt(v.n)}</span></div>
+     </div>`;
+  document.getElementById("geoCity").innerHTML =
+    (c.sel.length ? c.regsOk.map(([name, v]) => {
+        const reg = name === "Москва" ? "msk" : "mo";
+        return cityRow(`<b>${name}</b>`, v, "act" + (state.region === reg ? " on" : ""), `data-reg="${reg}"`);
+      }).join("") : "") +
+    (c.cities.length
+      ? `<div class="hint" style="margin:4px 0 2px">города и поселки выборки:</div>` +
+        c.cities.map(v => cityRow(esc(v.c), v, "act", `data-q="${esc(v.c)}"`)).join("")
+      : `<div class="hint">Города не распознаны в выборке</div>`) +
+    `<div class="hint">доходность — медиана по фактической ставке (не менее 10 объектов) · тап по «Москва»/«Подмосковье» — фильтр по региону, по городу — поиск</div>`;
+  document.querySelectorAll("#geoCity .trow").forEach(el =>
     el.addEventListener("click", () => {
-      state.src = el.dataset.s;
-      document.getElementById("fSrc").value = state.src;
+      if (el.dataset.reg) {
+        // повторный тап по активному региону снимает фильтр
+        state.region = state.region === el.dataset.reg ? "" : el.dataset.reg;
+        document.getElementById("fRegion").value = state.region;
+      } else {
+        state.q = el.dataset.q;
+        document.getElementById("q").value = state.q;
+      }
       refresh(true);
+      afterAnaFilter();
     }));
 
-  // Распределение доходности (по выборке)
-  const ys = act.map(r => r.yield_pct);
-  const yb = [["< 8%", v => v != null && v < 8],
-              ["8–10%", v => v != null && v >= 8 && v < 10],
-              ["10–12%", v => v != null && v >= 10 && v < 12],
-              ["12%+", v => v != null && v >= 12],
-              ["без данных", v => v == null]];
-  const yrows = yb.map(([t, f]) => [t, ys.filter(f).length]);
-  const ymax = Math.max(1, ...yrows.map(([, n]) => n));
-  document.getElementById("aYieldHist2").innerHTML = yrows.map(([t, n]) =>
-    `<div class="trow"><div class="name">${t}</div>
-       <div class="bar"><i style="width:${Math.round(n/ymax*100)}%"></i><span>${n}</span></div>
-     </div>`).join("") +
-    `<div class="hint">из ${act.length} объектов выборки</div>`;
+  // Станции с высокой доходностью: ≥5 объектов с фактической ставкой
+  document.getElementById("aMetroYield2").innerHTML = c.mYield.length
+    ? c.mYield.map(v =>
+        `<div class="trow"><div class="name wide">${esc(v.s)}</div>
+           <div class="mini">${v.ppm != null ? fmtK(v.ppm) + " ₽/м² · " : ""}${v.n} шт</div>
+           <div class="cnt">${f1(v.med)}%${c.allMedY != null ? ` <span class="src">${ppTxt(v.med - c.allMedY)}</span>` : ""}</div></div>`).join("") +
+      `<div class="hint">медиана доходности по фактической ставке · серым — отличие от медианы выборки (${f1(c.allMedY)}%) · цена метра и число объектов с фактической ставкой</div>`
+    : `<div class="hint">В выборке нет станций с ≥5 объектами и фактической ставкой</div>`;
 
-  // Источники: сравнительно (по выборке)
-  const smapC = {};
-  act.forEach(r => { (smapC[r.source] = smapC[r.source] || []).push(r); });
-  document.getElementById("aSrcCmp2").innerHTML = Object.entries(smapC)
-    .sort((a, b) => b[1].length - a[1].length)
-    .map(([s, arr]) => {
-      const medY = median(arr.filter(r => r.yield_pct).map(r => r.yield_pct));
-      const medPpm = median(arr.filter(r => r.price_per_m2).map(r => r.price_per_m2));
-      const medPrice = median(arr.filter(r => r.price).map(r => r.price));
-      const ages = arr.map(r => pubDate(r)).filter(Boolean)
-        .map(d => (Date.now() - d.getTime()) / 864e5);
-      const anchor = Math.round(arr.filter(r => r.anchor_tenant).length / arr.length * 100);
-      return `<div class="trow"><div class="name" style="white-space:normal">
-         <b style="color:var(--accent)">${esc(s)}</b> — ${arr.length} шт
-         <div class="hint">цена ${medPrice ? fmtM(medPrice) : "—"} · ${medPpm ? fmt(medPpm) + " ₽/м²" : "—"} · ` +
-         `доходность ${medY ? medY.toFixed(1) + "%" : "—"} · якорных ${anchor}% · возраст ${median(ages) ? median(ages).toFixed(0) : "—"} дн</div>
-       </div></div>`;
-    }).join("") +
-    `<div class="hint">возраст — дата публикации; если нет — дата обнаружения</div>`;
-}
-
-// ---------- Рынок ----------
-function renderMarket() {
-  const act = DATA.listings.filter(r => r.status === "active");
-  // 30 дней по дням (МСК)
-  const today = new Date(Date.now() + MSK_H*3600e3);
-  const counts = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(today.getTime() - i*864e5);
-    const day = d.toISOString().slice(0,10);
-    counts.push([day, act.filter(r => mskDay(r.first_seen) === day).length]);
-  }
-  const dmax = Math.max(1, ...counts.map(c => c[1]));
-  document.getElementById("mktDays").innerHTML = counts.map(([day, n], i) =>
-    `<div><div class="v">${n}</div><div class="b" style="height:${Math.max(4, Math.round(n/dmax*58))}px"></div>
-     <div class="lb">${i % 5 === 0 ? day.slice(8,10) + "." + day.slice(5,7) : ""}</div></div>`).join("");
-
-  const in7 = iso => iso && (Date.now() - new Date(iso).getTime()) <= 7*864e5;
-  const new7 = act.filter(r => in7(r.first_seen)).length;
-  const removed = DATA.listings.filter(r => r.status === "removed" && in7(r.removed_at));
-  const rem7 = removed.length;
-  const net = new7 - rem7;
-  document.getElementById("mktIn").textContent = "+" + new7;
-  document.getElementById("mktOut").textContent = "−" + rem7;
-  const netEl = document.getElementById("mktNet");
-  netEl.textContent = (net >= 0 ? "+" : "−") + Math.abs(net);
-  netEl.style.color = net > 0 ? "var(--green)" : (net < 0 ? "var(--red)" : "var(--text)");
-
-  // обнаружено за 7 дней по источникам (для источников без даты публикации —
-  // дата первого обнаружения нами, включая массовые импорты)
-  const snmap = {};
-  act.filter(r => in7(r.first_seen)).forEach(r => { snmap[r.source] = (snmap[r.source]||0)+1; });
-  const snew = Object.entries(snmap).sort((a,b) => b[1]-a[1]);
-  const snmax = Math.max(1, ...snew.map(s => s[1]));
-  document.getElementById("aSrcNew2").innerHTML = snew.length
-    ? snew.map(([s, n]) =>
-        `<div class="trow"><div class="name">${esc(s)}</div>
-           <div class="bar"><i style="width:${Math.round(n/snmax*100)}%"></i><span>${n}</span></div></div>`).join("") +
-      `<div class="hint">по дате публикации; где её нет — по дате первого обнаружения нами</div>`
-      : `<div class="hint">За 7 дней новых объектов не было</div>`;
-
-  // залежавшиеся
-  const stale = act.filter(r => pubDate(r) &&
-    (Date.now() - pubDate(r).getTime()) >= 14*864e5)
-    .sort((a,b) => (pubDate(a)?.getTime()||0) - (pubDate(b)?.getTime()||0)).slice(0, 10);
-  document.getElementById("aStale2").innerHTML = stale.length
-    ? stale.map(r => {
-        const days = Math.round((Date.now() - pubDate(r).getTime()) / 864e5);
-        return `<div class="trow"><div class="name" style="white-space:normal">
-           <a href="${esc(r.url || "#")}" target="_blank" style="color:var(--accent);text-decoration:none">${esc((r.address || r.title || "").slice(0, 42))}</a>
-           <div class="hint">${days} ${plur(days, ["день", "дня", "дней"])} на рынке · ${fmtM(r.price)} · ${r.source}${r.yield_pct ? " · " + r.yield_pct.toFixed(1) + "%" : ""}</div>
-         </div></div>`;
-      }).join("")
-      : `<div class="hint">Объектов с экспозицией ≥14 дней пока нет</div>`;
-
-  // свежесть — по дате публикации, где она есть
-  const buckets = [["Сегодня (24 ч)", 86400e3], ["1–3 дня", 3*86400e3],
-                   ["4–7 дней", 7*86400e3], ["старше недели", Infinity]];
-  let prev = 0;
-  const fresh = buckets.map(([t, lim]) => {
-    const n = act.filter(r => {
-      const d = pubDate(r);
-      if (!d) return false;
-      const age = Date.now() - d.getTime();
-      return age >= prev && age < lim;
-    }).length;
-    prev = lim;
-    return [t, n];
-  });
-  const fmax = Math.max(1, ...fresh.map(f => f[1]));
-  document.getElementById("mktFresh").innerHTML = fresh.map(([t, n]) =>
-    barRow(t, n, fmax)).join("") +
-    `<div class="hint">дата публикации; если её нет — дата обнаружения</div>`;
-}
-
-// ---------- Гео ----------
-function renderGeo() {
-  const act = DATA.listings.filter(r => r.status === "active");
-  // метро: первичная станция (до запятой)
-  const mmap = {};
-  act.forEach(r => {
-    if (!r.metro) return;
-    const st = r.metro.split(",")[0].trim();
-    if (st) mmap[st] = (mmap[st]||0)+1;
-  });
-  const metro = Object.entries(mmap).sort((a,b) => b[1]-a[1]).slice(0, 20);
-  const mmax = Math.max(1, ...metro.map(m => m[1]));
-  document.getElementById("geoMetro").innerHTML = metro.length
-    ? metro.map(([s, n]) =>
-        `<div class="trow act" data-q="${esc(s)}"><div class="name">${esc(s)}</div>
-         <div class="bar"><i style="width:${Math.round(n/mmax*100)}%"></i><span>${n}</span></div></div>`).join("")
-    : `<div class="hint">Нет данных по метро</div>`;
+  // Топ-20 метро: сколько предложений и с какими деньгами
+  const mmax = Math.max(1, ...c.metro.map(m => m.n));
+  document.getElementById("geoMetro").innerHTML = c.metro.length
+    ? c.metro.map(v =>
+        `<div class="trow act sm wide" data-q="${esc(v.s)}"><div class="name">${esc(v.s)}</div>
+         <div class="mini">${v.y != null ? "<i>" + f1(v.y) + "%</i> · " : ""}${v.ppm != null ? fmtK(v.ppm) : ""}</div>
+         <div class="bar"><i style="width:${Math.round(v.n / mmax * 100)}%"></i><span>${fmt(v.n)}</span></div></div>`).join("") +
+      `<div class="hint">доходность — медиана по фактической ставке (не менее 3 объектов), затем цена метра · тап — поиск по станции</div>`
+    : `<div class="hint">В выборке нет объектов с метро</div>`;
   document.querySelectorAll("#geoMetro .trow").forEach(el =>
     el.addEventListener("click", () => {
       state.q = el.dataset.q;
       document.getElementById("q").value = state.q;
       refresh(true);
+      afterAnaFilter();
     }));
 
-  // города
-  const cmap = {};
-  act.forEach(r => {
-    if (!r.city) return;
-    if (!cmap[r.city]) cmap[r.city] = { n: 0, ys: [], ppm: [] };
-    cmap[r.city].n += 1;
-    if (r.yield_pct) cmap[r.city].ys.push(r.yield_pct);
-    if (r.price_per_m2) cmap[r.city].ppm.push(r.price_per_m2);
-  });
-  const cities = Object.entries(cmap).map(([c, v]) =>
-    ({ c, n: v.n, y: median(v.ys), ppm: median(v.ppm) }))
-    .sort((a,b) => b.n - a.n).slice(0, 20);
-  const cmax = Math.max(1, ...cities.map(c => c.n));
-  document.getElementById("geoCity").innerHTML = cities.map(v =>
-    `<div class="trow act" data-q="${esc(v.c)}">
-       <div class="name">${esc(v.c)}${v.y ? ` · ${v.y.toFixed(1)}%` : ""}${v.ppm ? ` · ${Math.round(v.ppm).toLocaleString("ru-RU")} ₽/м²` : ""}</div>
-       <div class="bar"><i style="width:${Math.round(v.n/cmax*100)}%"></i><span>${v.n}</span></div>
-     </div>`).join("");
-  document.querySelectorAll("#geoCity .trow").forEach(el =>
+  // Сколько стоит близость к метро: время пешком → медианы цены метра, аренды
+  // за м² и доходности по фактической ставке
+  document.getElementById("aMetroDist").innerHTML =
+    `<table class="heat"><tr><th>Пешком от метро</th><th>Объявл.</th><th>₽/м²</th><th>Аренда</th><th>Дох.</th></tr>` +
+    c.wdRows.map(v => `<tr><th>${v.t}</th><td>${fmt(v.n)}</td>
+      <td>${v.ppm != null ? fmtK(v.ppm) : "—"}</td><td>${v.rm != null ? fmt(Math.round(v.rm)) : "—"}</td>
+      <td>${v.y != null ? "<b>" + f1(v.y) + "%</b>" : "—"}</td></tr>`).join("") +
+    `</table>` +
+    // цена метра относительно «до 5 минут»: насколько близость к метро «в цене»
+    (c.wdRows[0].ppm != null
+      ? `<div class="hint" style="margin-top:8px">цена метра относительно «до 5 мин»:</div>` +
+        c.wdRows.map(v => barRow(v.t, v.ppm != null ? v.ppm / c.wdRows[0].ppm * 100 : 0, 100, "m", "",
+          v.ppm != null ? Math.round(v.ppm / c.wdRows[0].ppm * 100) + "%" : "—")).join("")
+      : "") +
+    `<div class="hint">по объявлениям выборки с известным временем пешком (${fmt(c.wdN)} из ${fmt(c.sel.length)}) · ` +
+    `аренда — медиана за м² в месяц, доходность — по фактической ставке (не менее 10 объявлений)` +
+    (c.wdRows[0].n && c.wdRows[1].n && c.wdRows[0].ppm != null && c.wdRows[1].ppm != null
+      ? ` · в ${c.wdRows[1].t} от метро метр дешевле на ${Math.round((1 - c.wdRows[1].ppm / c.wdRows[0].ppm) * 100)}%, чем в пределах 5 минут` : "") +
+    `</div>`;
+}
+
+// ---- Арендаторы: какие сети сколько приносят и кто держит рынок
+function renderTenants() {
+  const c = CTX, B = BASE;
+  putCharts(c, ["aTenantsChart", "aConcChart"]);
+  // Арендаторы → доходность (по выборке): топ-15 сетей по числу объявлений с
+  // медианами по фактической ставке — что приносит объект с этой сетью.
+  const tStat = arr => {
+    const ry = arr.filter(r => isReal(r) && r.yield_pct > 0);
+    const ok = ry.length >= 3;
+    return { ny: ry.length, y: ok ? median(ry.map(r => r.yield_pct)) : null,
+             pb: ok ? median(ry.filter(r => r.payback_years > 0).map(r => r.payback_years)) : null,
+             ppm: median(arr.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2)),
+             rm: ok ? median(ry.filter(r => r.area > 0).map(r => r.rent_month / r.area)) : null };
+  };
+  document.getElementById("anaTenants").innerHTML = c.tAll.length
+    ? `<div class="mhead"><span>Сеть · все / с фактом</span><span>Дох.</span><span>Окуп.</span><span>₽/м²</span><span>Аренда</span></div>` +
+      c.tAll.slice(0, 15).map(([t, n]) => {
+        const s = tStat(c.tmap[t]);
+        return `<div class="mrow act${state.tenant === t ? " on" : ""}" data-t="${esc(t)}">
+          <span class="n">⚓ ${esc(t)}<br><span class="src">все ${fmt(n)} · с фактом ${fmt(s.ny)}</span></span>
+          <span>${s.y != null ? "<b>" + f1(s.y) + "%</b>" : "—"}</span>
+          <span>${s.pb != null ? f1(s.pb) + " л." : "—"}</span>
+          <span>${s.ppm != null ? fmtK(s.ppm) : "—"}</span>
+          <span>${s.rm != null ? fmt(Math.round(s.rm)) : "—"}</span></div>`;
+      }).join("") +
+      `<div class="hint">все / с фактом — число объявлений сети и из них с фактической ставкой · доходность, окупаемость и аренда за м² в месяц — ` +
+      `медианы по фактической ставке (не менее 3 объявлений) · ₽/м² — медиана цены продажи · тап — объекты сети в списке, повторный тап — снять</div>`
+    : `<div class="hint">В выборке нет объектов с арендатором</div>`;
+  document.getElementById("aTenAll2").innerHTML = c.tAll.length
+    ? c.tAll.map(([t, n]) => barRow("⚓ " + t, n, Math.max(1, c.tAll[0][1]),
+        "act" + (state.tenant === t ? " on" : ""), `data-t="${esc(t)}"`)).join("")
+    : `<div class="hint">—</div>`;
+  document.querySelectorAll("#anaTenants .mrow, #aTenAll2 .trow").forEach(el =>
     el.addEventListener("click", () => {
-      state.q = el.dataset.q;
-      document.getElementById("q").value = state.q;
+      // повторный тап по активной сети снимает фильтр
+      setTenantTap(state.tenant === el.dataset.t ? "" : el.dataset.t);
       refresh(true);
+      afterAnaFilter();
     }));
 
-  // станции с высокой доходностью (≥3 объекта)
-  const m2y = {};
-  act.forEach(r => {
-    if (!r.metro || r.yield_pct == null) return;
-    const st = r.metro.split(",")[0].trim();
-    if (!st) return;
-    (m2y[st] = m2y[st] || { ys: [], n: 0 }).ys.push(r.yield_pct);
-    m2y[st].n += 1;
-  });
-  const mYield = Object.entries(m2y)
-    .filter(([s, v]) => v.n >= 3)
-    .map(([s, v]) => ({ s, med: median(v.ys), n: v.n }))
-    .sort((a, b) => b.med - a.med).slice(0, 10);
-  document.getElementById("aMetroYield2").innerHTML = mYield.length
-    ? mYield.map(v =>
-        `<div class="trow"><div class="name">${esc(v.s)}</div>
-           <div class="cnt">${v.med.toFixed(1)}% <span style="color:var(--muted);font-size:10px">(${v.n} шт)</span></div></div>`).join("")
-      : `<div class="hint">Нет станций с ≥3 объектами и доходностью</div>`;
+  // Концентрация арендаторов (вся база)
+  const total = B.act.length || 1;
+  const concRows = [
+    ...B.top5.map(([t, n]) => ["⚓ " + t, Math.round(n / total * 100), "m"]),
+    ["Другие сети/бренды", Math.round((B.withTN - B.top5n) / total * 100), ""],
+    ["Без арендатора", Math.round((B.act.length - B.withTN) / total * 100), ""],
+  ];
+  document.getElementById("dupConc").innerHTML = concRows.map(([t, pct, cls]) =>
+    `<div class="trow"><div class="name">${esc(t)}</div>
+       <div class="bar ${cls}"><i style="width:${pct}%"></i><span>${pct}%</span></div></div>`).join("") +
+    `<div class="hint">Топ-5 сетей — ${Math.round(B.top5n / total * 100)}% базы (${fmt(B.top5n)} из ${fmt(B.act.length)}) · ` +
+    `HH-индекс арендаторов: ${B.hhi}</div>`;
 }
 
-// ---------- Цены ----------
-function renderPrices() {
-  const act = DATA.listings.filter(r => r.status === "active");
-  // изменения цен
-  const ch = (DATA.price_changes || []).map(c => {
-    const pct = c.old_price ? (c.new_price - c.old_price) / c.old_price * 100 : 0;
-    return { ...c, pct };
-  });
-  // средняя дельта падений — по ВСЕМ падениям окна, не по показанному срезу
-  const allDrops = ch.filter(c => c.pct < 0);
-  const drops = [...allDrops].sort((a,b) => a.pct - b.pct).slice(0, 6);
-  const rises = ch.filter(c => c.pct > 0).length;
-  const avgDrop = allDrops.length ? allDrops.reduce((a, c) => a + c.pct, 0) / allDrops.length : null;
-  document.getElementById("prDrops").innerHTML = drops.length
-    ? drops.map(c =>
-        `<div class="drop"><a href="${esc(c.url || "#")}" target="_blank" rel="noopener">
-           <div class="a">${esc(c.address || "объект")} <span class="src">${esc(c.source)}</span></div>
-           <div class="p">${fmtM(c.old_price)} → ${fmtM(c.new_price)} (${c.pct.toFixed(1)}%)</div>
-           <div class="d">${msk(c.ts)} МСК · подорожавших за 14 дней: ${rises}</div>
-         </a></div>`).join("") +
-      (avgDrop != null ? `<div class="hint">среднее падение: ${avgDrop.toFixed(1)}% · падений ${allDrops.length} · подорожавших ${rises}</div>` : "")
-    : `<div class="hint">За 14 дней изменений цен не зафиксировано</div>`;
+// ---- Динамика и торг: приток предложений, переоценки, разница цен у брокеров, залежавшиеся
+function renderTrade() {
+  const c = CTX, B = BASE;
+  putCharts(c, ["aFlowChart"]);
+  // Найдено объектов по дням (вся база) — по дням, пока их не больше 62; дальше
+  // по неделям, после ~14 месяцев — по месяцам
+  const dmax = Math.max(1, ...B.mFound);
+  const mEvery = Math.max(1, Math.ceil(B.mKeys.length / 6));
+  const mLabel = k => B.mMode === "month" ? k.slice(5, 7) + "." + k.slice(2, 4) : ruDate(k);
+  // число над столбиком — над каждым непустым, пока столбиков немного; когда их
+  // много (на узком экране подписи сливаются) — только над пятью самыми высокими
+  // и последним
+  const mTop = new Set(B.mFound.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]).slice(0, 5).filter(x => x[0] > 0).map(x => x[1]));
+  mTop.add(B.mKeys.length - 1);
+  document.getElementById("mktDays").innerHTML = B.mKeys.map((k, i) => {
+    const n = B.mFound[i];
+    const showV = n > 0 && (B.mKeys.length <= 14 || mTop.has(i));
+    return `<div><div class="v">${showV ? n : ""}</div><div class="b" style="height:${Math.max(3, Math.round(n / dmax * 52))}px"></div>
+     <div class="lb">${i % mEvery === 0 ? mLabel(k) : ""}</div></div>`;
+  }).join("");
+  document.getElementById("mktIn").textContent = "+" + B.new7;
+  document.getElementById("mktOut").textContent = "−" + B.rem7;
+  const netEl = document.getElementById("mktNet");
+  netEl.textContent = (B.net >= 0 ? "+" : "−") + Math.abs(B.net);
+  netEl.style.color = B.net > 0 ? "var(--green)" : (B.net < 0 ? "var(--red)" : "var(--text)");
+  document.getElementById("mktDaysHint").textContent =
+    `с ${ruDate(B.firstDay)}.${B.firstDay.slice(0, 4)} — старта базы · по ${B.mMode === "day" ? "дням" : B.mMode === "week" ? "неделям" : "месяцам"} ` +
+    `обнаружения, включая позже снятые · пополнение базы (первый сбор, расширения источников) не показано`;
 
-  // ₽/м² по размерам с шагом 50 — компактная таблица 5 колонок
-  const sizeB = [[0, 50], [50, 100], [100, 150], [150, 200], [200, 250], [250, 300], [300, Infinity]];
-  const sLabel = ([a, b]) => a === 0 ? "до " + b + " м²" :
-    (b === Infinity ? "от " + a + " м²" : a + "–" + b + " м²");
-  document.getElementById("prSize").innerHTML = (() => {
-    const fmtK = v => v == null ? "—" : (v >= 1e6 ? (v / 1e6).toFixed(2).replace(".", ",") + " млн"
-      : (v >= 1e3 ? Math.round(v / 1e3) + " тыс" : Math.round(v)));
-    let h = `<table class="heat"><tr><th>Размер</th><th>Цена</th>` +
-      `<th>₽/м²</th><th>Дох.</th><th>Окуп.</th></tr>`;
-    for (const [a, b] of sizeB) {
-      const arr = act.filter(r => r.area != null && r.area >= a &&
-        (b === Infinity || r.area < b));
-      const ppm = median(arr.filter(r => r.price_per_m2).map(r => r.price_per_m2));
-      const mp = median(arr.filter(r => r.price).map(r => r.price));
-      const my = median(arr.filter(r => r.yield_pct).map(r => r.yield_pct));
-      const pb = median(arr.filter(r => r.payback_years).map(r => r.payback_years));
-      h += `<tr><th>${sLabel([a, b])}<br><span class="src">${arr.length || 0} шт</span></th>` +
-        `<td>${mp ? fmtM(mp) : "—"}</td>` +
-        `<td>${ppm ? fmtK(ppm) : "—"}</td>` +
-        `<td>${my ? my.toFixed(1) + "%" : "—"}</td>` +
-        `<td>${pb ? pb.toFixed(1) + " л." : "—"}</td></tr>`;
-    }
-    return h + `</table><div class="hint">Меньше помещение → выше ₽/м²</div>`;
-  })();
+  // Цена уже снижена (по выборке): активные объявления, у которых последнее
+  // изменение — снижение на правдоподобные 3–30% (крупнее — почти всегда
+  // исправление ошибки цены). С недавних снижений торг обычно начинается,
+  // поэтому список — по свежести.
+  document.getElementById("aCutNow").innerHTML = c.cutNow.length
+    ? `<div class="hint" style="margin:0 0 4px"><b>${nAnn(c.cutNow.length)}</b> со снижением на 3–30% · медиана скидки <b>${pctTxt(-c.cutMed)}</b> · сначала свежие</div>` +
+      c.cutNow.slice(0, 8).map(x => {
+        const r = x.r;
+        return `<div class="trow"><div class="name wide">
+           ${link(r, esc((r.address || r.title || "").slice(0, 45)))}
+           <div class="hint"><span class="dn">${fmtM(r.prev_price)} → ${fmtM(r.price)} (${pctTxt(-x.cut)})</span> · ` +
+          `${r.yield_pct > 0 ? "доходность " + f1(r.yield_pct) + "%" + (r.rent_derived ? " (расчётная)" : "") : "доходность —"} · ${esc(r.source)}` +
+          `${r.price_changed_at ? " · " + mskDay(r.price_changed_at).slice(5).replace("-", ".") : ""}</div>
+         </div></div>`;
+      }).join("") +
+      `<div class="hint">дата — день, когда снижение обнаружил сбор</div>`
+    : `<div class="hint">В выборке нет активных объявлений со сниженной ценой</div>`;
 
-  // матрица сегмент × доходность с шагом 50 млн — компактная таблица 5 колонок
-  const segs = [[0, 50], [50, 100], [100, 150], [150, 200], [200, Infinity]];
-  const pL = ([a, b]) => a === 0 ? "до " + b + " млн" :
-    (b === Infinity ? "от " + a + " млн" : a + "–" + b + " млн");
-  const allMedY = median(act.filter(r => r.yield_pct).map(r => r.yield_pct));
-  document.getElementById("prMatrix").innerHTML = (() => {
-    const fmtK = v => v == null ? "—" : (v >= 1e6 ? (v / 1e6).toFixed(2).replace(".", ",") + " млн"
-      : (v >= 1e3 ? Math.round(v / 1e3) + " тыс" : Math.round(v)));
-    let h = `<table class="heat"><tr><th>Сегмент</th><th>Дох.</th>` +
-      `<th>₽/м²</th><th>Аренда</th><th>Окуп.</th></tr>`;
-    for (const [a, b] of segs) {
-      const arr = act.filter(r => r.price != null && r.price >= a * 1e6 &&
-        (b === Infinity || r.price < b * 1e6));
-      const yld = median(arr.filter(r => r.yield_pct).map(r => r.yield_pct));
-      const ppm = median(arr.filter(r => r.price_per_m2).map(r => r.price_per_m2));
-      const rent = median(arr.filter(r => r.rent_month).map(r => r.rent_month));
-      const pb = median(arr.filter(r => r.payback_years).map(r => r.payback_years));
-      h += `<tr><th>${pL([a, b])}<br><span class="src">${arr.length || 0} шт</span></th>` +
-        `<td class="${yld && allMedY && yld > allMedY ? "low" : ""}">${yld ? yld.toFixed(1) + "%" : "—"}</td>` +
-        `<td>${ppm ? fmtK(ppm) : "—"}</td>` +
-        `<td>${rent ? fmtK(rent) : "—"}</td>` +
-        `<td>${pb ? pb.toFixed(1) + " л." : "—"}</td></tr>`;
-    }
-    return h + `</table><div class="hint">Зелёная доходность — выше средней по выборке (${allMedY?.toFixed(1)}%)</div>`;
-  })();
-
-  // подорожавшие
-  const riseList = ch.filter(c => c.pct > 0).sort((a,b) => b.pct - a.pct).slice(0, 3);
-  document.getElementById("aRises2").innerHTML =
-    (riseList.length
-      ? riseList.map(c =>
-          `<div class="drop"><div class="a" style="color:var(--green)">${esc((c.address || "объект").slice(0, 45))}</div>
-           <div class="p" style="color:var(--green)">${fmtM(c.old_price)} → ${fmtM(c.new_price)} (+${c.pct.toFixed(1)}%)</div>
-           <div class="d">${msk(c.ts)} МСК</div></div>`).join("")
-      : "");
-
-  // тепловая матрица площадь × цена
-  const aB = [[0, 50], [50, 100], [100, 200], [200, Infinity]];
-  const pB = [[0, 20e6], [20e6, 50e6], [50e6, 100e6], [100e6, Infinity]];
-  const aL = ["до 50", "50–100", "100–200", "200+ м²"];
-  const pLHeat = ["до 20", "20–50", "50–100", "100+ млн"];
-  const allMed = median(act.filter(r => r.yield_pct).map(r => r.yield_pct));
-  let heat = `<table class="heat"><tr><th>площадь \\ цена</th>${pLHeat.map(l => `<th>${l}</th>`).join("")}</tr>`;
-  for (let ai = 0; ai < 4; ai++) {
-    heat += `<tr><th>${aL[ai]}</th>`;
-    for (let pi = 0; pi < 4; pi++) {
-      const inCell = act.filter(r => r.area != null && r.area >= aB[ai][0] &&
-        (aB[ai][1] === Infinity || r.area < aB[ai][1]) &&
-        r.price != null && r.price >= pB[pi][0] &&
-        (pB[pi][1] === Infinity || r.price < pB[pi][1]));
-      // медиана только по объектам с арендой; счётчик N/M — доля с арендой
-      const ys = inCell.filter(r => r.yield_pct).map(r => r.yield_pct);
-      const med = median(ys);
-      if (inCell.length === 0) { heat += `<td class="na">—</td>`; continue; }
-      if (med == null) {
-        heat += `<td class="na" title="объектов: ${inCell.length}, с арендой: 0">—<br><span class="src">0/${inCell.length} шт</span></td>`;
-        continue;
-      }
-      const cls = allMed && med > allMed * 1.1 ? "low" :
-                  (allMed && med < allMed * 0.9 ? "hi" : "");
-      heat += `<td class="${cls}" title="объектов: ${inCell.length}, с арендой (для доходности): ${ys.length}"><b>${med.toFixed(1)}%</b><br><span class="src">${ys.length}/${inCell.length} шт</span></td>`;
-    }
-    heat += "</tr>";
+  // История изменения цены за м² (вся база): линия медианы по дням с 26.11 и
+  // переоценки продавцов по неделям
+  let spark = "";
+  if (B.level.length) {
+    const W = 300, H = 58, pad = 6;
+    const vals = B.level.map(x => x[1]), mid = vals.reduce((a, b) => a + b, 0) / vals.length;
+    // шкала не уже ±2% от среднего: иначе изменение на 0,2% выглядит как скачок
+    const lo = Math.min(...vals, mid * 0.98), hi = Math.max(...vals, mid * 1.02);
+    const y = v => hi > lo ? H - pad - (v - lo) / (hi - lo) * (H - 2 * pad) : H / 2;
+    const x = i => B.level.length > 1 ? i / (B.level.length - 1) * W : W;
+    const pts = B.level.map(([, v], i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    spark = `<div class="ph"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <polygon points="0,${H} ${pts} ${W},${H}" style="fill:rgba(58,163,255,.13)"/>
+        <polyline points="${pts}" style="fill:none;stroke:var(--accent);stroke-width:1.6"
+                  vector-effect="non-scaling-stroke"/>
+      </svg><i style="top:${(y(vals[vals.length - 1]) / H * 100).toFixed(1)}%"></i></div>`;
   }
-  heat += `</table><div class="hint">Зелёное — доходность выше средней на 10%+ · жёлтое — ниже · счётчик N/M — с арендой из всех в ячейке</div>`;
-  document.getElementById("aHeat2").innerHTML = heat;
+  const lvlCls = B.lvlChg > 0.05 ? "up" : (B.lvlChg < -0.05 ? "dn" : "");
+  const wkLabel = (n, pct) => n ? n + " · " + pctTxt(pct) : `<span class="zero">0</span>`;
+  const wkCol = ([k, v]) => {
+    const bar = n => `<i style="height:${Math.round(n / B.wkMax * 38)}px"></i>`;
+    return `<div><div class="half top"><div class="v up">${wkLabel(v.up.length, median(v.up))}</div>${bar(v.up.length)}</div>` +
+      `<div class="half bot">${bar(v.dn.length)}<div class="v dn">${wkLabel(v.dn.length, median(v.dn))}</div></div>` +
+      `<div class="lb">${B.rMode === "month" ? k.slice(5, 7) + "." + k.slice(2, 4) : ruDate(k)}</div></div>`;
+  };
+  document.getElementById("aPriceHist").innerHTML =
+    `<div class="phhead">Медианная цена метра сейчас: <b>${rub(B.lv1)}</b>` +
+    (B.level.length > 1 ? ` · с ${ruDate(B.level[0][0])} <span class="${lvlCls}">${pctTxt(B.lvlChg)}</span>` : "") +
+    `</div>` +
+    (spark || `<div class="hint">линия цены метра появится после первого полного дня наблюдений</div>`) +
+    (B.level.length ? `<div class="hint">${ruDate(B.level[0][0])}: ${rub(B.lv0)} → ${ruDate(B.level[B.level.length - 1][0])}: ` +
+      `${rub(B.lv1)} · активные объявления на конец дня · меняется в дни сбора</div>` : "") +
+    (B.wkShow.length
+      ? `<div class="phhead" style="margin-top:10px">Переоценки продавцов ${B.rMode === "week" ? "по неделям" : "по месяцам"}: ` +
+        `<span class="up">▲ повышение</span> · <span class="dn">▼ снижение</span></div>
+         <div class="wk">${B.wkShow.map(wkCol).join("")}</div>
+         <div class="hint">число объявлений · медиана изменения цены · итог за всю историю: снижение у ` +
+        `${fmt(B.dnAll.length)} (${pctTxt(median(B.dnAll))}), повышение у ${fmt(B.upAll.length)} (${pctTxt(median(B.upAll))})` +
+        `${B.rCut ? " · график — последние 12 месяцев" : ""}` +
+        ` · дата — день обнаружения изменения сбором</div>`
+      : `<div class="hint">Изменений цен в базе пока нет</div>`);
 
-  // выбросы ₽/м²
-  // ВАЖНО: segs выше — массив пар [нижняя, верхняя] (млн), распаковывать
-  // его как [label, a, b] нельзя: a/b станут undefined и панель всегда пуста.
-  const segRanges = [[0, 50e6], [50e6, 100e6], [100e6, 150e6],
-                     [150e6, 200e6], [200e6, Infinity]];
-  const segMed = segRanges.map(([a, b]) =>
-    median(act.filter(r => r.price >= a && (b === Infinity || r.price < b) && r.price_per_m2)
-      .map(r => r.price_per_m2)));
-  const segIndex = r => segRanges.findIndex(([a, b]) =>
-    r.price != null && r.price >= a && (b === Infinity || r.price < b));
-  const outliers = act.filter(r => {
-    if (!r.price_per_m2) return false;
-    const i = segIndex(r);
-    return i >= 0 && segMed[i] && r.price_per_m2 < segMed[i] * 0.7;
-  }).sort((a,b) => (a.price_per_m2||0) - (b.price_per_m2||0)).slice(0, 8);
-  // выбросы ВВЕРХ: ₽/м² втрое выше медианы сегмента — почти всегда ошибка источника
-  const upOutliers = act.filter(r => {
-    if (!r.price_per_m2) return false;
-    const i = segIndex(r);
-    return i >= 0 && segMed[i] && r.price_per_m2 > segMed[i] * 3;
-  }).sort((a,b) => (b.price_per_m2||0) - (a.price_per_m2||0)).slice(0, 5);
-  document.getElementById("aOut2").innerHTML = (outliers.length
-    ? outliers.map(r => {
-        const i = segIndex(r);
-        const med = i >= 0 ? segMed[i] : null;
-        return `<div class="trow"><div class="name" style="white-space:normal">
-           <a href="${esc(r.url || "#")}" target="_blank" style="color:var(--accent);text-decoration:none">${esc((r.address || r.title || "").slice(0, 48))}</a>
-           <div class="hint">${fmtM(r.price)} · ${r.area || "—"} м² · ${fmt(r.price_per_m2)} ₽/м² (медиана сегмента ${fmt(med || 0)} ₽) · ${r.yield_pct ? r.yield_pct.toFixed(1) + "%" : "—"}</div>
-         </div></div>`;
-      }).join("")
-      : `<div class="hint">Выбросов вниз не найдено</div>`) +
-    (upOutliers.length
-      ? `<div class="hint" style="margin-top:6px">сильно дороже медианы (×3+) — обычно ошибка источника:</div>` +
-        upOutliers.map(r => {
-        const i = segIndex(r);
-        const med = i >= 0 ? segMed[i] : null;
-        return `<div class="trow"><div class="name" style="white-space:normal">
-           <a href="${esc(r.url || "#")}" target="_blank" style="color:var(--red);text-decoration:none">${esc((r.address || r.title || "").slice(0, 48))}</a>
-           <div class="hint">${fmtM(r.price)} · ${r.area || "—"} м² · ${fmt(r.price_per_m2)} ₽/м² (медиана сегмента ${fmt(med || 0)} ₽)</div>
-         </div></div>`;
-      }).join("")
-      : "");
+  // Изменения цен за 14 дней (вся база). Средняя дельта падений — по ВСЕМ
+  // падениям окна, не по показанному срезу
+  const drops = [...B.allDrops].sort((a, b) => a.pct - b.pct).slice(0, 5);
+  document.getElementById("prDrops").innerHTML = drops.length
+    ? drops.map(x =>
+        `<div class="drop"><a href="${esc(x.url || "#")}" target="_blank" rel="noopener">
+           <div class="a">${esc((x.address || "объект").slice(0, 45))} <span class="src">${esc(x.source)}</span></div>
+           <div class="p">${fmtM(x.old_price)} → ${fmtM(x.new_price)} (${x.pct.toFixed(1).replace(".", ",")}%)</div>
+           <div class="d">${msk(x.ts)} МСК · подорожавших: ${B.riseN}</div>
+         </a></div>`).join("") +
+      (B.avgDrop != null ? `<div class="hint">среднее падение: ${B.avgDrop.toFixed(1).replace(".", ",")}% · падений ${B.allDrops.length} · подорожавших ${B.riseN}</div>` : "")
+    : `<div class="hint">За 14 дней изменений цен не зафиксировано</div>`;
+  const riseList = B.ch.filter(x => x.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  document.getElementById("aRises2").innerHTML = riseList.length
+    ? riseList.map(x =>
+        `<div class="drop"><div class="a" style="color:var(--green)">${esc((x.address || "объект").slice(0, 45))}</div>
+           <div class="p up">${fmtM(x.old_price)} → ${fmtM(x.new_price)} (+${x.pct.toFixed(1).replace(".", ",")}%)</div>
+           <div class="d">${msk(x.ts)} МСК</div></div>`).join("")
+    : `<div class="hint">Подорожавших за 14 дней нет</div>`;
 
-  // расхождения заявка/расчёт (глобально)
-  const gapRows = DATA.listings.filter(r => r.yield_gap_pp != null && Math.abs(r.yield_gap_pp) > 1)
-    .sort((a,b) => Math.abs(b.yield_gap_pp) - Math.abs(a.yield_gap_pp)).slice(0, 8);
-  document.getElementById("aGap2").innerHTML = gapRows.length
-    ? gapRows.map(r => {
-        // продавец заявил только окупаемость — разница от 100/окупаемость,
-        // показываем это явно (иначе «заявлено —%» с разницей выглядит багом)
-        const claimed = r.seller_yield_pct != null
-          ? r.seller_yield_pct.toFixed(1) + "%"
-          : (r.seller_payback_years
-            ? (100 / r.seller_payback_years).toFixed(1).replace(".", ",") +
-              "% (из окупаемости " + String(r.seller_payback_years).replace(".", ",") + " л.)"
-            : "—");
-        return `<div class="trow"><div class="name" style="white-space:normal">
-           <a href="${esc(r.url || "#")}" target="_blank" style="color:var(--accent);text-decoration:none">${esc((r.address || r.title || "").slice(0, 45))}</a>
-           <div class="hint">заявлено ${claimed} · расчёт ${(r.yield_pct || 0).toFixed(1)}% · разница ${r.yield_gap_pp > 0 ? "+" : ""}${r.yield_gap_pp.toFixed(1)} п.п.</div>
-         </div></div>`;
-      }).join("")
-      : `<div class="hint">Расхождений >1 п.п. нет</div>`;
-}
-
-// ---------- Дубли + концентрация ----------
-function renderDups() {
-  const act = DATA.listings.filter(r => r.status === "active");
-
-  // Уникальные объекты и перекрытие источников
-  const uStats = objectsStats();
-  const srcL = { 1: "в 1 источнике", 2: "в 2 источниках", 3: "в 3 источниках", 4: "в 4+ источниках" };
-  const uniRows = Object.entries(uStats.clusters_by_sources).map(([k, n]) => [srcL[k] || k, n]);
-  const uMax = Math.max(1, ...uniRows.map(r => r[1]));
-  document.getElementById("aUnique2").innerHTML = uniRows.map(([t, n]) =>
-    `<div class="trow"><div class="name">${t}</div>
-       <div class="bar"><i style="width:${Math.round(n/uMax*100)}%"></i><span>${n}</span></div></div>`).join("") +
-    `<div class="hint">объявлений: ${uStats.listings} · уникальных: <b>${uStats.unique}</b> · ` +
-    `повторных объявлений: ${uStats.duplicates} · объектов в ≥2 источниках: ${uStats.multi_source}</div>` +
-    (uStats.top_overlaps && uStats.top_overlaps.length
-      ? `<div class="hint">перекрытия: ` +
-        uStats.top_overlaps.map(o => `${o.pair[0]} ∩ ${o.pair[1]} — ${o.n}`).join(" · ") + `</div>` : "") +
-    (uStats.low_confidence != null
-      ? `<div class="hint">кандидатов «возможно разные лоты» (разброс цен &gt;20%): ${uStats.low_confidence} ` +
-        `— дедуп по адресу+площади не различает лоты одного здания</div>` : "");
-
-  const groups = {};
-  act.forEach(r => {
-    if (!r.dedup_group) return;
-    if (!groups[r.dedup_group]) groups[r.dedup_group] = [];
-    groups[r.dedup_group].push(r);
-  });
-  // Панель про «между брокерами» — только группы с ≥2 источниками:
-  // группы одного источника — чаще повторные объявления или разные лоты.
-  const allDupGroups = Object.entries(groups)
-    .filter(([g, arr]) => arr.length >= 2);
-  const dups = allDupGroups
-    .filter(([g, arr]) => new Set(arr.map(r => r.source)).size >= 2)
-    .map(([g, arr]) => {
-      const priced = arr.filter(r => r.price).sort((a, b) => a.price - b.price);
-      const lo = priced.length ? priced[0] : arr[0];
-      const hi = priced.length ? priced[priced.length - 1] : arr[0];
-      return { g, arr, lo, hi,
-               addr: (arr[0].address || arr[0].title || "").slice(0, 60),
-               pct: lo && hi && lo.price ? Math.round((hi.price - lo.price) / lo.price * 100) : 0,
-               copyText: () => {
-                 const lines = [`Объект: ${arr[0].address || arr[0].title || "—"}`];
-                 arr.forEach(r => lines.push(
-                   `${r.source}: ${r.price ? Math.round(r.price / 1e6 * 10) / 10 + " млн ₽" : "—"} · ${r.url || ""}`));
-                 if (lo && hi && lo.price)
-                   lines.push(`Разница: ${Math.round((hi.price - lo.price) / lo.price * 100)}% ` +
-                     `(${Math.round(lo.price / 1e6 * 10) / 10} → ${Math.round(hi.price / 1e6 * 10) / 10} млн)`);
-                 return lines.join("\n");
-               } };
-    })
-    .sort((a,b) => {
-      const sa = a.lo && a.hi && a.lo.price ? a.hi.price - a.lo.price : 0;
-      const sb = b.lo && b.hi && b.lo.price ? b.hi.price - b.lo.price : 0;
-      return sb - sa;
-    }).slice(0, 10);
-  document.getElementById("dupList").innerHTML = dups.length
-    ? dups.map(d => {
-        const sides = d.arr.filter(r => r.price)
-          .sort((a, b) => a.price - b.price)
+  // Дубли между брокерами (вся база). Объявления одной группы с ценой — по
+  // возрастанию: сразу видно обе стороны и разницу для торга.
+  document.getElementById("dupList").innerHTML = B.dups.length
+    ? B.dups.slice(0, 10).map(d => {
+        const sides = d.arr.filter(r => r.price).sort((a, b) => a.price - b.price)
           .map(r => `<div class="hint">${esc(r.source)} · ${fmtM(r.price)}` +
-            (r.url ? ` · <a href="${esc(r.url)}" target="_blank">открыть</a>` : "") + `</div>`)
+            (r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">открыть</a>` : "") + `</div>`)
           .join("");
-        return `<div class="trow act" data-g="${esc(d.g)}" style="align-items:flex-start">
+        return `<div class="trow act" data-g="${esc(d.arr[0].dedup_group)}" style="align-items:flex-start">
            <div style="flex:1;min-width:0">
              <div class="name" style="white-space:normal">${esc(d.addr)}</div>
-             <div class="hint">разница ${d.pct}% · ${d.arr.length} ${plur(d.arr.length, ["объявление","объявления","объявлений"])}</div>
+             <div class="hint">разница ${d.pct}% · ${d.arr.length} ${plur(d.arr.length, ["объявление", "объявления", "объявлений"])}</div>
              ${sides}
            </div>
-           <button class="dup-copy" data-copy="${esc(d.copyText())}">скопировать</button>
+           <button class="dup-copy" data-copy="${esc(d.copy())}">скопировать</button>
          </div>`;
       }).join("") +
-      `<div class="hint">межброкерных групп: ${dups.length} из ${allDupGroups.length} · группы одного источника — чаще повторные объявления или разные лоты одного здания</div>`
-      : `<div class="hint">Дублей между брокерами пока не найдено</div>`;
+      `<div class="hint">разница цен от 5% — у ${B.spreadBig.length} ${plur(B.spreadBig.length, ["объекта", "объектов", "объектов"])} ` +
+      `(медиана разрыва ${f1(median(B.spreadBig))}%) — аргумент для торга</div>` +
+      `<div class="hint">межброкерных групп: ${B.crossDupN} из ${B.dupGroupN} · ` +
+      `группы одного источника — чаще повторные объявления или разные лоты одного здания</div>`
+    : `<div class="hint">Дублей между брокерами пока не найдено</div>`;
   document.querySelectorAll("#dupList .trow").forEach(el =>
     el.addEventListener("click", (e) => {
       if (e.target.closest("a, button")) return;  // не ломаем ссылки и кнопку
@@ -1067,63 +2516,143 @@ function renderDups() {
     btn.addEventListener("click", () => {
       const text = btn.dataset.copy || "";
       (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
-        .then(() => { btn.textContent = "скопировано ✓"; setTimeout(() => btn.textContent = "скопировать", 1500); })
+        .then(() => { btn.textContent = "скопировано ✓"; setTimeout(() => { btn.textContent = "скопировать"; }, 1500); })
         .catch(() => {
           const ta = document.createElement("textarea");
           ta.value = text; document.body.appendChild(ta);
           ta.select(); document.execCommand("copy"); ta.remove();
-          btn.textContent = "скопировано ✓"; setTimeout(() => btn.textContent = "скопировать", 1500);
+          btn.textContent = "скопировано ✓"; setTimeout(() => { btn.textContent = "скопировать"; }, 1500);
         });
     }));
 
-  // концентрация арендаторов
-  const withT = act.filter(r => r.tenant);
-  const tmap = {};
-  withT.forEach(r => { tmap[r.tenant] = (tmap[r.tenant]||0)+1; });
-  const top5 = Object.entries(tmap).sort((a,b) => b[1]-a[1]).slice(0, 5);
-  const top5n = top5.reduce((a,[,n])=>a+n, 0);
-  const otherN = withT.length - top5n;
-  const noT = act.length - withT.length;
-  const total = act.length || 1;
-  const rows = [
-    ...top5.map(([t, n]) => [`⚓ ${t}`, n, "m"]),
-    ["Другие сети/бренды", otherN, ""],
-    ["Без арендатора", noT, ""],
-  ];
-  document.getElementById("dupConc").innerHTML = rows.map(([t, n, cls]) =>
-    `<div class="trow"><div class="name">${esc(t)}</div>
-       <div class="bar ${cls}"><i style="width:${Math.round(n/total*100)}%"></i><span>${Math.round(n/total*100)}%</span></div>
-     </div>`).join("") +
-    `<div class="hint">Топ-5 сетей занимают ${Math.round(top5n/total*100)}% всей базы (${top5n} из ${total}) · ` +
-    `HH-индекс арендаторов: ${(() => {
-      const w = withT.length || 1;
-      return Math.round(Object.values(tmap).reduce((a, n) => a + (n / w * 100) ** 2, 0));
-    })()} (шкала 0–10000)</div>`;
+  // Залежавшиеся (по выборке): активные ≥14 дней, самые старые. Сверху — доля
+  // объектов, которые стоят в базе дольше 30 дней: это нижняя граница срока
+  // экспозиции (объект мог висеть и до того, как мы его нашли)
+  document.getElementById("aStale2").innerHTML =
+    `<div class="hint" style="margin:0 0 4px">дольше 30 дней — <b>${nObj(c.st30)}</b> из ${fmt(c.agesSel.length)} ` +
+    `${plur(c.agesSel.length, ["объекта", "объектов", "объектов"])} с известной датой` +
+    ` (${c.agesSel.length ? Math.round(c.st30 / c.agesSel.length * 100) : 0}%) · медиана срока ${c.agesSel.length ? Math.round(median(c.agesSel)) : "—"} дн.</div>` +
+    (c.stale.length
+      ? c.stale.map(r => {
+          const days = Math.round((Date.now() - pubDate(r).getTime()) / 864e5);
+          const y = days / 365;      // дольше двух лет — в годах: «3 281 день» не читается
+          const age = y < 2 ? days + " " + plur(days, ["день", "дня", "дней"])
+            : Math.abs(y - Math.round(y)) < 0.05 ? Math.round(y) + " " + plur(Math.round(y), ["год", "года", "лет"])
+            : y.toFixed(1).replace(".", ",") + " года";
+          return `<div class="trow"><div class="name wide">
+             ${link(r, esc((r.address || r.title || "").slice(0, 45)))}
+             <div class="hint">${age} на рынке · ${fmtM(r.price)} · ${esc(r.source)}${isReal(r) && r.yield_pct > 0 ? " · " + f1(r.yield_pct) + "%" : ""}</div>
+           </div></div>`;
+        }).join("")
+      : `<div class="hint">Объектов с экспозицией ≥14 дней в выборке нет</div>`) +
+    `<div class="hint">дата — публикация у источника; где её нет — первое обнаружение нами (нижняя граница срока)</div>`;
+
+  // Приток предложений (вся база): свежесть активных и найденное за 7 дней по источникам
+  const fmax = Math.max(1, ...B.fresh.map(f => f[1]));
+  document.getElementById("mktFresh").innerHTML = B.fresh.map(([t, n]) => barRow(t, n, fmax)).join("") +
+    `<div class="hint">дата публикации у источника; если её нет — дата обнаружения нами</div>`;
+  const snmax = Math.max(1, ...B.snew.map(s => s[1]));
+  document.getElementById("aSrcNew2").innerHTML = B.snew.length
+    ? B.snew.map(([s, n]) => barRow(s, n, snmax)).join("") +
+      `<div class="hint">по дате первого обнаружения нами; пополнение базы (первые сборы, расширения разделов) не считается</div>`
+    : `<div class="hint">За 7 дней новых объектов не было</div>`;
+}
+
+// ---- Надёжность данных: что известно точно, что расчётно и где пропуск
+function renderData() {
+  const c = CTX, B = BASE;
+  putCharts(c, ["aCompChart", "aSourcesChart", "aUniqueChart"]);
+  // Расхождения заявка/расчёт (вся база): топ по |gap|
+  document.getElementById("aGap2").innerHTML = B.gapRows.length
+    ? B.gapRows.map(r => {
+        // если продавец заявил только окупаемость, разница считается от
+        // 100/окупаемость — показываем это явно, иначе «заявлено —%» с
+        // ненулевой разницей выглядит как ошибка
+        const claimed = r.seller_yield_pct != null
+          ? r.seller_yield_pct.toFixed(1).replace(".", ",") + "%"
+          : (r.seller_payback_years
+            ? (100 / r.seller_payback_years).toFixed(1).replace(".", ",") +
+              "% (из окупаемости " + String(r.seller_payback_years).replace(".", ",") + " л.)"
+            : "—");
+        return `<div class="trow"><div class="name wide">
+           ${link(r, esc((r.address || r.title || "").slice(0, 45)))}
+           <div class="hint">заявлено ${claimed} · расчёт ${(r.yield_pct || 0).toFixed(1).replace(".", ",")}% · разница ${r.yield_gap_pp > 0 ? "+" : ""}${r.yield_gap_pp.toFixed(1).replace(".", ",")} п.п.</div>
+         </div></div>`;
+      }).join("")
+    : `<div class="hint">Расхождений >1 п.п. нет</div>`;
+
+  // Полнота данных по источникам (по выборке)
+  document.getElementById("aComp2").innerHTML = c.compRows.map(v =>
+    `<div class="trow"><div class="name wide">
+       <b style="color:var(--accent)">${esc(v.s)}</b> (${fmt(v.n)} шт)
+       <div class="hint">цена ${v.price}% · площадь ${v.area}% · аренда ${v.rent}% · метро ${v.metro}% · арендатор ${v.tenant}%</div>
+     </div></div>`).join("") +
+    `<div class="hint">«—» в карточках — это пропуски данных: поле не публикуется источником</div>`;
+
+  // Источники: сравнительная таблица (по выборке)
+  document.getElementById("aSrcCmp2").innerHTML = c.srcTable.map(v =>
+    `<div class="trow"><div class="name wide">
+       <b style="color:var(--accent)">${esc(v.s)}</b> — ${fmt(v.n)} шт
+       <div class="hint">медианная цена ${fmtM(v.medPrice)} · ${v.medPpm ? fmt(Math.round(v.medPpm)) + " ₽/м²" : "—"} · ` +
+       `доходность ${v.medY ? f1(v.medY) + "%" : "—"} · якорных ${v.anchor}% · возраст медиана ${v.medAge ? v.medAge.toFixed(0) : "—"} дн</div>
+     </div></div>`).join("") +
+    `<div class="hint">доходность — по фактической ставке · возраст — по дате публикации; если её нет, по дате обнаружения нами</div>`;
+
+  // Источники: тап по строке — фильтр, повторный тап снимает
+  document.getElementById("anaSrc").innerHTML = c.srcTable.length
+    ? c.srcTable.map(v =>
+        `<div class="trow act${state.src === v.s ? " on" : ""}" data-s="${esc(v.s)}">
+           <div class="name">${esc(v.s)}</div>
+           <div class="bar"><i style="width:${Math.round(v.n / c.srcTable[0].n * 100)}%"></i><span>${fmt(v.n)}</span></div>
+         </div>`).join("")
+    : `<div class="hint">В выборке нет активных объявлений</div>`;
+  document.querySelectorAll("#anaSrc .trow").forEach(el =>
+    el.addEventListener("click", () => {
+      state.src = state.src === el.dataset.s ? "" : el.dataset.s;
+      document.getElementById("fSrc").value = state.src;
+      refresh(true);
+    }));
+
+  // Уникальные объекты и перекрытие источников (вся база)
+  const u = B.uStats;
+  const srcL = { 1: "в 1 источнике", 2: "в 2 источниках", 3: "в 3 источниках", 4: "в 4+ источниках" };
+  const uniRows = Object.entries(u.clusters_by_sources || {}).map(([k, n]) => [srcL[k] || k, n]);
+  const uMax = Math.max(1, ...uniRows.map(r => r[1]));
+  document.getElementById("aUnique2").innerHTML = uniRows.map(([t, n]) => barRow(t, n, uMax)).join("") +
+    `<div class="hint">объявлений: ${fmt(u.listings)} · уникальных: <b>${fmt(u.unique)}</b> · ` +
+    `повторных объявлений: ${fmt(u.duplicates)} · объектов в ≥2 источниках: ${fmt(u.multi_source)}</div>` +
+    (u.top_overlaps && u.top_overlaps.length
+      ? `<div class="hint">перекрытия: ` + u.top_overlaps.map(o => `${esc(o.pair[0])} ∩ ${esc(o.pair[1])} — ${fmt(o.n)}`).join(" · ") + `</div>` : "") +
+    (u.low_confidence != null
+      ? `<div class="hint">кандидатов «возможно разные лоты» (разброс цен &gt;20%): ${u.low_confidence} ` +
+        `— дедуп по адресу+площади не различает лоты одного здания</div>` : "");
 }
 
 // ---------- карточки ----------
 function card(r) {
-  const price = fmtM(r.price);
-  const rent = r.rent_month ? Math.round(r.rent_month).toLocaleString("ru-RU") : "—";
-  const y = r.yield_pct != null ? r.yield_pct.toFixed(1)+"%" : "—";
-  const pb = r.payback_years ? r.payback_years.toFixed(1)+" лет" : "—";
+  const fd = mskDay(r.first_seen);   // дата обнаружения — «05.12» по Москве
+  const y = r.yield_pct != null ? r.yield_pct.toFixed(1).replace(".", ",") + "%" : "—";
+  const pb = r.payback_years ? r.payback_years.toFixed(1).replace(".", ",") + " лет" : "—";
   const ycls = r.yield_pct >= 12 ? "y-hi" : (r.yield_pct && r.yield_pct < 9 ? "y-lo" : "");
   const badges = [];
   if (isNew(r)) badges.push(`<span class="badge b-new">NEW</span>`);
-  if (r.anchor_tenant) badges.push(`<span class="badge b-anc">⚓ ${esc(r.tenant||"якорь")}</span>`);
+  // недавнее изменение цены — как в таблице дашборда (с даты отсечки «новых»)
+  if (r.prev_price && r.price_changed_at && (r.price_changed_at || "") >= DATA.new_cutoff)
+    badges.push(`<span class="badge b-warn" title="было ${fmtM(r.prev_price)}">цена ${r.price < r.prev_price ? "↓" : "↑"}</span>`);
+  if (r.anchor_tenant) badges.push(`<span class="badge b-anc">⚓ ${esc(r.tenant || "якорь")}</span>`);
   else if (r.tenant) badges.push(`<span class="badge b-anc" style="opacity:.7">${esc(r.tenant)}</span>`);
   if (r.status === "removed") badges.push(`<span class="badge b-rem">снят</span>`);
   if (r.rent_derived) badges.push(`<span class="badge b-warn">аренда расчётная</span>`);
   if (r.yield_gap_pp != null && Math.abs(r.yield_gap_pp) > 1)
-    badges.push(`<span class="badge b-warn">расхождение ${r.yield_gap_pp>0?"+":""}${r.yield_gap_pp} п.п.</span>`);
+    badges.push(`<span class="badge b-warn">расхождение ${r.yield_gap_pp > 0 ? "+" : ""}${r.yield_gap_pp.toFixed(1).replace(".", ",")} п.п.</span>`);
   return `<div class="card">
     <div class="top"><div class="addr">${esc(r.title || r.address || "—")}</div>
-      <div class="src">${esc(r.source)} · ${esc((r.first_seen||"").slice(5,10))}</div></div>
+      <div class="src">${esc(r.source)}${fd ? " · " + fd.slice(8, 10) + "." + fd.slice(5, 7) : ""}</div></div>
     ${r.title && r.address ? `<div class="line2">📍 ${esc(r.address)}</div>` : ""}
-    <div class="line2">${esc(r.metro || "метро не указано")}${r.metro_min ? " · " + r.metro_min + " мин пешком" : ""} · ${r.area || "—"} м²${r.price_per_m2 ? " · " + Math.round(r.price_per_m2).toLocaleString("ru-RU") + " ₽/м²" : ""}${r.city && r.city !== "Москва" ? " · " + esc(r.city) : ""}</div>
+    <div class="line2">${esc(r.metro || "метро не указано")}${r.metro_min ? " · " + r.metro_min + " мин пешком" : ""} · ${r.area ? fmt(Math.round(r.area)) : "—"} м²${r.price_per_m2 ? " · " + fmt(Math.round(r.price_per_m2)) + " ₽/м²" : ""}${r.city && r.city !== "Москва" ? " · " + esc(r.city) : ""}</div>
     <div class="nums">
-      <div><span>Цена</span><b>${price}</b></div>
-      <div><span>Аренда/мес</span><b>${rent} ₽</b></div>
+      <div><span>Цена</span><b>${fmtM(r.price)}</b></div>
+      <div><span>Аренда/мес</span><b>${r.rent_month ? fmt(Math.round(r.rent_month)) : "—"} ₽</b></div>
       <div><span>Доходность</span><b class="${ycls}">${y}</b></div>
       <div><span>Окупаемость</span><b>${pb}</b></div>
     </div>
@@ -1132,10 +2661,17 @@ function card(r) {
   </div>`;
 }
 
+let anaTimer = null;
 function renderList(reset) {
   const rows = filtered();
   const list = document.getElementById("list");
-  renderAnalytics(rows);
+  // «Показать ещё» не меняет ни выборку, ни аналитику — её не пересчитываем.
+  // После смены фильтра список печатается сразу, аналитика — на следующем витке:
+  // на телефоне её расчёт занимает заметное время, и список не должен его ждать
+  if (reset) {
+    clearTimeout(anaTimer);
+    anaTimer = setTimeout(() => { CTX = buildCtx(rows); renderTab(); }, 40);
+  }
   const bar = document.getElementById("dupBar");
   if (state.dup) {
     bar.style.display = "flex";
@@ -1155,7 +2691,7 @@ function renderList(reset) {
   shown += slice.length;
   const more = document.getElementById("more");
   more.style.display = shown < rows.length ? "block" : "none";
-  more.textContent = `Показать ещё (${shown} из ${rows.length})`;
+  more.textContent = `Показать ещё (${shown} из ${fmt(rows.length)})`;
 }
 
 function refresh(reset) { renderList(reset); }
@@ -1231,6 +2767,7 @@ async function load() {
   document.getElementById("fTenant").innerHTML =
     `<option value="">Арендатор: все</option>` +
     t15.map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join("");
+  buildBase();
   renderStats();
   // источник не собран в последнем прогоне — данные по нему устарели
   // (после renderStats: он переписывает ту же строку «обновлено …»)
@@ -1241,7 +2778,7 @@ async function load() {
   }
   renderList(true);
   document.getElementById("foot").textContent =
-    `объектов в базе: ${DATA.listings.length} · данные из открытых источников`;
+    `объектов в базе: ${fmt(DATA.listings.length)} · данные из открытых источников`;
 }
 
 function askPassword() {
@@ -1265,14 +2802,24 @@ const gateErrEl = () => document.getElementById("gateErr");
 // (раньше его стирали сразу — «Неверный пароль» никто не успевал увидеть)
 document.getElementById("pw").addEventListener("input", () => { gateErrEl().textContent = ""; });
 
+// поиск: перерисовка тяжёлая — ждём паузу в наборе, а не перерисовываем на каждую букву
+let qTimer = null;
 document.getElementById("q").addEventListener("input", e => {
-  state.q = e.target.value.trim(); renderList(true);
+  state.q = e.target.value.trim();
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => renderList(true), 180);
 });
 document.getElementById("fSrc").addEventListener("change", e => {
   state.src = e.target.value; renderList(true);
 });
 document.getElementById("fYield").addEventListener("change", e => {
   state.yMin = e.target.value; renderList(true);
+});
+document.getElementById("fRegion").addEventListener("change", e => {
+  state.region = e.target.value; renderList(true);
+});
+document.getElementById("fMetro").addEventListener("change", e => {
+  state.metroMax = e.target.value; renderList(true);
 });
 document.getElementById("fPrice").addEventListener("change", e => {
   state.price = e.target.value;
@@ -1297,19 +2844,24 @@ document.getElementById("dupReset").addEventListener("click", () => {
   state.dup = ""; refresh(true);
 });
 
-// вкладки аналитики
-const TABS = [["overview", "Обзор"], ["market", "Рынок"], ["geo", "Гео"],
-              ["prices", "Цены"], ["dups", "Дубли"]];
-let curTab = "overview";
+// вкладки аналитики — разделы те же, что в дашборде
+// сводка — последняя: в ней выводы по всем разделам выше
+const TABS = [["market", "Рынок"], ["prices", "Цены"], ["geo", "Локация"],
+              ["tenants", "Арендаторы"], ["trade", "Динамика"], ["data", "Данные"], ["summary", "Сводка"]];
 function initTabs() {
+  // последняя открытая вкладка запоминается: приложение открывают каждый день
+  const saved = localStorage.getItem("gab360tab");
+  if (TABS.some(t => t[0] === saved)) curTab = saved;
   const box = document.getElementById("atabs");
   box.innerHTML = TABS.map(([v, t]) =>
     `<div class="atab ${curTab===v?"on":""}" data-t="${v}">${t}</div>`).join("");
   box.querySelectorAll(".atab").forEach(el => el.addEventListener("click", () => {
     curTab = el.dataset.t;
+    try { localStorage.setItem("gab360tab", curTab); } catch (err) { /* приватный режим */ }
     box.querySelectorAll(".atab").forEach(x => x.classList.toggle("on", x === el));
     document.querySelectorAll(".atabpane").forEach(p =>
       p.classList.toggle("on", p.dataset.pane === curTab));
+    renderTab();
   }));
   document.querySelectorAll(".atabpane").forEach(p =>
     p.classList.toggle("on", p.dataset.pane === curTab));
