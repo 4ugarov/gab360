@@ -317,8 +317,18 @@
   @media (max-width: 900px) { .ag2 { grid-template-columns:minmax(0, 1fr); } }
   .atile.three { grid-template-columns:repeat(3, minmax(0, 1fr)); }
   @media (max-width: 1100px) { .atile.three { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  .scroll.rentMetro { max-height:280px; }
-  .apanel > .scroll.rentMetro { max-height:280px; }
+  /* список станций: прокрутка с тёмной полосой (системная была белой) */
+  .scroll.rentMetro { max-height:300px; scrollbar-width:thin; scrollbar-color:#44576b transparent; }
+  .scroll.rentMetro::-webkit-scrollbar { width:8px; }
+  .scroll.rentMetro::-webkit-scrollbar-thumb { background:#44576b; border-radius:4px; }
+  .heat .rentRow { cursor:pointer; }
+  .heat tr.rentRow:active td, .heat td.rentRow:active { background:var(--panel2); }
+  /* имя станции не рвётся посреди слова: не уместилось — многоточие */
+  .heat td.rl { text-align:left; white-space:nowrap; word-break:normal;
+                overflow:hidden; text-overflow:ellipsis; }
+  .chart .rs { fill:var(--muted); font-size:10px; }
+  .heat.rentT th { letter-spacing:0; }
+  .rentlists { grid-template-columns:minmax(0, 1fr); }
   .rentli { font-size:10.5px; padding:3px 0; border-bottom:1px solid var(--border);
             white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
   .rentli b { color:var(--accent); }
@@ -427,10 +437,11 @@
         <div class="atile ktile" id="aRentKey"></div>
         <div class="ag2">
           <div>
-            <div class="hint" style="margin:8px 0 4px">Ставка по метро · станции с 5+ объектами с фактической ставкой, тап — поиск</div>
-            <div class="scroll" id="aRentMetro" style="max-height:280px"></div>
-            <div class="hint" style="margin:8px 0 4px">Станции: дорогие и дешёвые</div><div id="aRentStations"></div>
-            <div class="hint" style="margin:8px 0 4px">Заявленное против фактического: топ расхождений</div><div id="aRentGap"></div>
+            <div class="hint" style="margin:8px 0 4px">Ставка по метро · Москва · тап по строке — объявления станции</div>
+            <div class="scroll rentMetro" id="aRentMetro"></div>
+            <div class="hint" id="aRentMetroHint" style="margin:4px 0 0"></div>
+            <div class="hint" style="margin:8px 0 4px">Станции Москвы: дорогие и дешёвые · с поправкой на размер</div><div id="aRentStations"></div>
+            <div class="hint" style="margin:8px 0 4px">Подмосковье по городам · с поправкой на размер</div><div id="aRentRegion"></div>
             <div class="hint" style="margin:8px 0 4px">Арендный поток выборки · по уникальным объектам</div><div class="atile ktile" id="aRentFlow"></div>
           </div>
           <div>
@@ -439,7 +450,8 @@
             <div class="hint" style="margin:8px 0 4px">Якорная сеть / другая сеть / без имени</div><div id="aRentAnchor"></div>
             <div class="hint" style="margin:8px 0 4px">Ставка по источникам</div><div id="aRentSrc"></div>
             <div class="hint" style="margin:8px 0 4px">Самые дорогие и дешёвые ставки</div>
-            <div class="scroll" id="aRentTop" style="max-height:240px"></div>
+            <div id="aRentTop"></div>
+            <div class="hint" id="aRentTopHint" style="margin:4px 0 0"></div>
           </div>
         </div>
       </div>
@@ -656,6 +668,12 @@ const fmtAreaBig = v => v >= 1e6 ? (v/1e6).toFixed(2).replace(".", ",") + " мл
 // «доходностях» аналитики участвует только фактическая, иначе цена продавца
 // выдаётся за рынок.
 const isReal = r => r.rent_month > 0 && !r.rent_derived;
+// Ставка за м² (в месяц) вне 50–40 000 ₽ — ошибка данных, а не рынок: не та площадь,
+// годовая сумма или ставка одного арендатора из нескольких. В аналитике аренды такие
+// объявления не учитываются нигде — то же правило, что в дашборде.
+const RENT_RATE_MIN = 50, RENT_RATE_MAX = 40000;
+const rentRateOk = r => r.area > 0 && r.rent_month > 0 &&
+  r.rent_month / r.area >= RENT_RATE_MIN && r.rent_month / r.area <= RENT_RATE_MAX;
 // уникальные объекты выборки: одно объявление на объект — самое полное
 // (цена, площадь, фактическая ставка), как «мастер» в objects.py
 const pickObj = arr => {
@@ -1311,150 +1329,219 @@ function chartHtml(id, CH, XM, yMed, W) {
 // страницы), серый вспомогательный — выведенные из заявленной окупаемости:
 // их нельзя смешивать с фактом, но и прятать нельзя — по ним видно, что
 // продавец обещает. Ставка за м² — по объявлению (как в «Ключевых
-// показателях»); поток — по уникальным объектам, иначе один лот у двух
-// брокеров считался бы дважды.
+// показателях»); поток, станции и города — по уникальным объектам, иначе
+// один лот у двух брокеров считался бы дважды.
+// Правило отсева ставки (rentRateOk: 50–40 000 ₽/м², иначе ошибка данных)
+// определено в ядре программы и общее для всех панелей.
+const RENT_SCATTER_YMAX = 20;   // доходность выше — единичные «обещания», на карту не попадают
+const rentRate = r => r.rent_month / r.area;
+const rentReal = r => isReal(r) && rentRateOk(r);
+const rentSizeOf = r => SZB.find(sg => r.area >= sg[1] && (sg[2] === Infinity || r.area < sg[2]));
+// имя станции без регистра и «ё»: «Тёплый Стан» и «Теплый Стан» — одна станция
+const rentKey = s => s.trim().toLowerCase().replace(/ё/g, "е");
+const rentStationOf = r => (r.metro || "").split(",")[0].trim();
+
 function rentData(sel, objs) {
-  const rp = r => r.rent_month / r.area;
-  const ok = r => r.area > 0 && r.rent_month > 0 && rp(r) >= 50 && rp(r) <= 40000;
-  const real = sel.filter(r => isReal(r) && ok(r));
-  const der = sel.filter(r => r.rent_derived && ok(r));
-  const rv = real.map(rp).sort((a, b) => a - b);
-  const dv = der.map(rp).sort((a, b) => a - b);
-  const RD = { n: { sel: sel.length, real: real.length, der: der.length } };
-  RD.med = median(rv); RD.medY = RD.med != null ? RD.med * 12 : null;
-  RD.medDer = median(dv); RD.medDerY = RD.medDer != null ? RD.medDer * 12 : null;
+  const real = sel.filter(rentReal);
+  const mskN = real.filter(isMsk).length;   // есть ли в выборке Москва вообще (для сообщения пустой таблицы)
+  const dropped = sel.filter(r => isReal(r) && !rentRateOk(r));
+  const der = sel.filter(r => r.rent_derived && rentRateOk(r));
+  const med = a => a.length ? median(a) : null;
+  const rv = real.map(rentRate), dv = der.map(rentRate);
+  const RD = { n: { sel: sel.length, real: real.length, der: der.length, dropped: dropped.length }, mskN: mskN };
+  RD.med = med(rv); RD.medY = RD.med != null ? RD.med * 12 : null;
+  RD.medDer = med(dv); RD.medDerY = RD.medDer != null ? RD.medDer * 12 : null;
   RD.q10 = qtile(rv, 0.1); RD.q90 = qtile(rv, 0.9);
-  RD.lot = median(real.map(r => r.rent_month));
-  RD.years = (() => {
-    const a = real.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2 / (rp(r) * 12));
-    return a.length >= 3 ? median(a) : null;
-  })();
-  // по метро — только станции, где фактическая ставка известна хотя бы у 5
-  // объектов: медиана по двум-трём продавцам говорит о них, а не о станции
-  const mm = {};
-  real.forEach(r => {
-    const st = (r.metro || "").split(",")[0].trim();
-    if (st) (mm[st] = mm[st] || []).push(r);
+  RD.lot = med(real.map(r => r.rent_month));
+  // Москва / Подмосковье
+  RD.reg = [["Москва", real.filter(isMsk)], ["Подмосковье", real.filter(r => !isMsk(r))]]
+    .map(([l, a]) => ({ l, n: a.length, med: a.length >= 5 ? med(a.map(rentRate)) : null }));
+  // поправка на размер: метр в маленьком помещении дороже (до 50 м² — вчетверо
+  // против от 500 м²), поэтому станция, где продаются в основном мелкие
+  // помещения, «дорогая» лишь из-за их размера. Ставка каждого объекта
+  // пересчитывается так, будто его размерная группа стоит как в среднем по
+  // выборке; в маленькой группе (менее 20 объявлений) поправка не делается.
+  const bcount = SZB.map(sg => real.filter(r => rentSizeOf(r) === sg).length);
+  const bmed = SZB.map((sg, i) => bcount[i] >= 20 ? med(real.filter(r => rentSizeOf(r) === sg).map(rentRate)) : null);
+  const adj = r => {
+    const i = SZB.indexOf(rentSizeOf(r));
+    return RD.med != null && bmed[i] != null ? rentRate(r) * RD.med / bmed[i] : rentRate(r);
+  };
+  RD.sizeK = RD.med != null && bmed[0] != null && bmed[4] != null ? bmed[0] / bmed[4] : null;
+  // станции — только Москва: объект в области привязан к ближайшему метро
+  // Москвы, и по станциям разные города смешивались (Медведково «стоила»
+  // 1 803 ₽/м² из-за Мытищ и Королёва, а в самой Москве — 3 504)
+  const st = new Map();
+  const stGroup = r => {
+    const k = rentKey(rentStationOf(r));
+    if (!k) return null;
+    if (!st.has(k)) st.set(k, { lots: 0, names: new Map(), objs: [] });
+    return st.get(k);
+  };
+  real.filter(isMsk).forEach(r => {
+    const g = stGroup(r);
+    if (!g) return;
+    const nm = rentStationOf(r);
+    g.lots++; g.names.set(nm, (g.names.get(nm) || 0) + 1);
   });
-  RD.metro = Object.entries(mm).filter(([, a]) => a.length >= 5).map(([s, a]) => {
-    const med = median(a.map(rp));
-    const yrs = a.filter(r => r.price_per_m2 > 0).map(r => r.price_per_m2 / (rp(r) * 12));
-    return { s, n: a.length, med, medY: med * 12, years: yrs.length >= 3 ? median(yrs) : null };
+  pickObj(real.filter(isMsk)).forEach(r => { const g = stGroup(r); if (g) g.objs.push(r); });
+  // подпись — самое частое написание в объявлениях
+  const place = g => {
+    let s = g.objs.length ? rentStationOf(g.objs[0]) : "", best = -1;
+    g.names.forEach((n, nm) => { if (n > best) { best = n; s = nm; } });
+    const a = g.objs.map(rentRate);
+    return { s, n: g.objs.length, lots: g.lots, med: med(a), adj: med(g.objs.map(adj)), area: med(g.objs.map(r => r.area)) };
+  };
+  // не менее 5 уникальных объектов: медиана по двум-трём продавцам говорит о них
+  RD.metro = [...st.values()].filter(g => g.objs.length >= 5).map(place)
+    .sort((a, b) => b.n - a.n || a.s.localeCompare(b.s, "ru"));
+  RD.metroHi = RD.metro.slice().sort((a, b) => b.adj - a.adj).slice(0, 10);
+  RD.metroLo = RD.metro.slice().sort((a, b) => a.adj - b.adj).slice(0, 10);
+  // Подмосковье — по городам, а не по станциям
+  const ct = {};
+  pickObj(real.filter(r => !isMsk(r) && r.city)).forEach(r => (ct[r.city] = ct[r.city] || []).push(r));
+  RD.region = Object.keys(ct).filter(c => ct[c].length >= 5).map(c => {
+    const a = ct[c].map(rentRate);
+    return { s: c, n: ct[c].length, med: med(a), adj: med(ct[c].map(adj)), area: med(ct[c].map(r => r.area)) };
   }).sort((a, b) => b.n - a.n);
-  RD.metroHi = RD.metro.slice().sort((a, b) => b.med - a.med).slice(0, 10);
-  RD.metroLo = RD.metro.slice().sort((a, b) => a.med - b.med).slice(0, 10);
+  RD.regHi = RD.region.slice().sort((a, b) => b.adj - a.adj).slice(0, 5);
+  RD.regLo = RD.region.slice().sort((a, b) => a.adj - b.adj).slice(0, 5);
   // по площади: маленькие помещения сдаются дороже за метр — это видно сразу
   RD.size = SZB.map(sg => {
-    const a = real.filter(r => r.area >= sg[1] && (sg[2] === Infinity || r.area < sg[2]));
-    const d = der.filter(r => r.area >= sg[1] && (sg[2] === Infinity || r.area < sg[2]));
-    return { l: sg[0].replace(" м²", ""), n: a.length, med: a.length ? median(a.map(rp)) : null,
-             dn: d.length, der: d.length ? median(d.map(rp)) : null };
+    const a = real.filter(r => rentSizeOf(r) === sg);
+    const d = der.filter(r => rentSizeOf(r) === sg);
+    return { l: sg[0].replace(" м²", ""), n: a.length, med: a.length >= 5 ? med(a.map(rentRate)) : null,
+             dn: d.length, der: d.length >= 5 ? med(d.map(rentRate)) : null };
   });
   // якорь / другая сеть / без имени — по фактической ставке
   const grp = r => r.anchor_tenant ? "Якорная сеть" : r.tenant ? "Другая сеть" : "Без имени";
   RD.anchor = ["Якорная сеть", "Другая сеть", "Без имени"].map(k => {
     const a = real.filter(r => grp(r) === k);
-    return { l: k, n: a.length, med: a.length ? median(a.map(rp)) : null };
+    return { l: k, n: a.length, med: a.length >= 5 ? med(a.map(rentRate)) : null };
   });
   // по источникам
   const sm = {};
   real.forEach(r => { (sm[r.source] = sm[r.source] || []).push(r); });
-  RD.src = Object.entries(sm).filter(([, a]) => a.length >= 3)
-    .map(([s, a]) => ({ l: s, n: a.length, med: median(a.map(rp)) }))
+  RD.src = Object.entries(sm).filter(([, a]) => a.length >= 5)
+    .map(([s, a]) => ({ l: s, n: a.length, med: med(a.map(rentRate)) }))
     .sort((a, b) => b.n - a.n);
   // карта «ставка × доходность»: факт — цветом по якорю, оценка — серым
-  RD.pts = real.filter(r => r.yield_pct > 0).map(r => ({ x: rp(r), y: r.yield_pct, a: r.anchor_tenant ? 1 : 0, r }));
-  RD.ptsDer = der.filter(r => r.yield_pct > 0).map(r => ({ x: rp(r), y: r.yield_pct, r }));
-  // заявленное против фактического: только там, где есть и ставка, и цифра продавца
-  RD.gap = sel.filter(r => isReal(r) && ok(r) && r.yield_pct > 0 && r.yield_gap_pp != null)
-    .map(r => ({ r, fact: r.yield_pct,
-      claimed: r.seller_yield_pct != null ? r.seller_yield_pct
-        : (r.seller_payback_years > 0 ? 100 / r.seller_payback_years : null),
-      gap: r.yield_gap_pp }))
-    .filter(z => z.claimed != null)
-    .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+  const onMap = r => r.yield_pct > 0 && r.yield_pct <= RENT_SCATTER_YMAX;
+  RD.pts = real.filter(onMap).map(r => ({ x: rentRate(r), y: r.yield_pct, a: r.anchor_tenant ? 1 : 0, r }));
+  RD.ptsDer = der.filter(onMap).map(r => ({ x: rentRate(r), y: r.yield_pct, r }));
+  RD.hiddenY = real.concat(der).filter(r => r.yield_pct > RENT_SCATTER_YMAX).length;
   // самые дорогие и дешёвые ставки — для проверки выбросов и «горячих» точек
-  const rs = real.slice().sort((a, b) => rp(b) - rp(a));
+  const rs = real.slice().sort((a, b) => rentRate(b) - rentRate(a));
   RD.top = rs.slice(0, 10); RD.low = rs.slice(-10).reverse();
-  // арендный поток — по уникальным объектам, факт и оценка отдельно
+  // арендный поток — по уникальным объектам, факт и оценка отдельно; к факту
+  // применяется тот же отсев ставки, что и к медианам (ошибка данных не должна
+  // попадать в сумму)
   const ob = objs.filter(r => r.rent_month > 0);
-  const obR = ob.filter(isReal), obD = ob.filter(r => r.rent_derived);
+  const obR = ob.filter(rentReal), obD = ob.filter(r => r.rent_derived && rentRateOk(r));
+  const badR = ob.filter(r => isReal(r) && !rentRateOk(r));
+  const hi = obR.filter(r => r.yield_pct > YIELD_HIGH);
   const sum = arr => arr.reduce((s, r) => s + r.rent_month, 0);
-  RD.flow = { nR: obR.length, nD: obD.length, mR: sum(obR), mD: sum(obD),
-              mskR: sum(obR.filter(isMsk)), moR: sum(obR.filter(r => !isMsk(r))) };
+  RD.flow = { nR: obR.length, mR: sum(obR), nD: obD.length, mD: sum(obD),
+              mskR: sum(obR.filter(isMsk)), moR: sum(obR.filter(r => !isMsk(r))),
+              mskN: obR.filter(isMsk).length, moN: obR.filter(r => !isMsk(r)).length,
+              hiN: hi.length, hiM: sum(hi), badN: badR.length, badM: sum(badR) };
   RD.flow.yR = RD.flow.mR * 12; RD.flow.yD = RD.flow.mD * 12;
   return RD;
 }
 
 // Карта «ставка за м² × доходность»: ось ставки логарифмическая (метр различается
-// в десятки раз), доходность ограничена 20% — выше единичные «обещания».
+// в десятки раз) и обрезана по 1–99 перцентилям, доходность — до 20%. W — реальная
+// ширина контейнера (в единицах viewBox), чтобы подписи не масштабировались.
 function rentScatterSvg(RD, W, H) {
   const pts = RD.pts.concat(RD.ptsDer);
   if (!pts.length) return "";
-  const ML = 42, MR = 8, MT = 10, MB = 24;
-  const xs = pts.map(p => p.x).filter(v => v > 0);
-  const lo = Math.max(100, Math.floor(Math.min(...xs) / 100) * 100);
-  const hi = Math.max(lo * 1.2, Math.ceil(Math.max(...xs) / 100) * 100);
+  W = Math.max(260, Math.round(W)); H = Math.max(130, Math.round(H));
+  const ML = 30, MR = 8, MT = 8, MB = 20;
+  const grid = [100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 20000, 30000, 40000];
+  const xs = pts.map(p => p.x);
+  const p1 = qtile(xs, 0.01), p99 = qtile(xs, 0.99);
+  const lo = grid.filter(v => v <= Math.max(p1, RENT_RATE_MIN)).pop() || RENT_RATE_MIN;
+  let hi = grid.find(v => v >= Math.min(p99, RENT_RATE_MAX)) || RENT_RATE_MAX;
+  if (hi <= lo) hi = grid.find(v => v > lo) || lo * 2;
+  const lead = W >= 480 ? [1, 2, 5] : [1, 3];
+  const ticks = grid.filter(v => v > lo && v < hi && lead.includes(Number(String(v)[0])));
+  ticks.unshift(lo); ticks.push(hi);
   const l0 = Math.log10(lo), l1 = Math.log10(hi);
   const X = v => ML + (Math.log10(Math.max(lo, Math.min(hi, v))) - l0) / (l1 - l0) * (W - ML - MR);
-  const Y = v => H - MB - Math.max(0, Math.min(1, v / 20)) * (H - MT - MB);
-  const tickX = [1000, 2000, 5000, 10000, 20000].filter(v => v >= lo && v <= hi);
-  let h = `<line x1="${ML}" y1="${H - MB}" x2="${W - MR}" y2="${H - MB}" class="cbase"/>`;
-  tickX.forEach(v => { h += svgT(X(v), H - MB + 13, "cl", v >= 1000 ? v / 1000 + "k" : v, "middle"); });
-  [5, 10, 15, 20].forEach(v => {
-    h += `<line x1="${ML}" y1="${Y(v).toFixed(1)}" x2="${W - MR}" y2="${Y(v).toFixed(1)}" class="cbase" opacity=".35"/>` +
-      svgT(ML - 5, Y(v) + 3, "cl", v + "%", "end");
-  });
-  if (RD.med != null) h += `<line x1="${X(RD.med).toFixed(1)}" y1="${MT}" x2="${X(RD.med).toFixed(1)}" y2="${H - MB}" class="cref"/>` +
-    svgT(X(RD.med) + 4, MT + 8, "cl creft", "медиана " + fmt(Math.round(RD.med)), "start");
-  const yMed = median(RD.pts.map(p => p.y));
-  if (yMed != null) h += svgT(ML + 4, Y(yMed) - 4, "cl creft", "доходность " + f1(yMed) + "%", "start");
-  RD.ptsDer.forEach(p => { h += `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="1.6" fill="#7d93a8" opacity=".5"/>`; });
-  RD.pts.forEach(p => { h += `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="1.9" fill="${p.a ? "#38c172" : "#3aa3ff"}" opacity=".75"/>`; });
-  return svgWrap(h, W, H, "Ставка аренды за м² и доходность");
-}
-
-// Таблица станций: медиана ₽/м² в месяц и в год, сколько лет ставка отбивает
-// метр. Строки кликабельны — поиск по станции в таблице объявлений.
-function rentMetroTable(rows) {
-  if (!rows.length) return `<div class="hint">В выборке нет станций с 5+ объектами и фактической ставкой</div>`;
-  return `<table class="heat"><tr><th>Станция</th><th>Лотов</th><th>₽/м² в мес</th><th>₽/м² в год</th><th>Лет на м²</th></tr>` +
-    rows.map(v => `<tr class="rentRow" data-q="${esc(v.s)}" title="показать объекты станции ${esc(v.s)}">
-      <th>${esc(v.s)}</th><td>${v.n}</td><td><b>${fmt(Math.round(v.med))}</b></td><td>${fmt(Math.round(v.medY))}</td>
-      <td>${v.years != null ? f1(v.years) : "—"}</td></tr>`).join("") + `</table>`;
-}
-
-// Станции: в одной таблице дорогие и дешёвые рядом — компактно и сравнимо
-function rentStationTable(hi, lo) {
-  if (!hi.length && !lo.length) return "";
-  const n = Math.max(hi.length, lo.length);
-  let rows = "";
-  for (let i = 0; i < n; i++) {
-    const a = hi[i], b = lo[i];
-    rows += `<tr>${a ? `<th class="rentRow" data-q="${esc(a.s)}">${esc(a.s)}</th><td class="hi"><b>${fmt(Math.round(a.med))}</b></td>` : "<th>—</th><td>—</td>"}` +
-      `${b ? `<th class="rentRow" data-q="${esc(b.s)}">${esc(b.s)}</th><td><b>${fmt(Math.round(b.med))}</b></td>` : "<th>—</th><td>—</td>"}</tr>`;
+  const Y = v => H - MB - Math.max(0, Math.min(1, v / RENT_SCATTER_YMAX)) * (H - MT - MB);
+  const lbl = (x, y, txt, anchor, cls) =>
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls || "rs"}"${anchor ? ` text-anchor="${anchor}"` : ""}>${txt}</text>`;
+  let h = "";
+  for (let v = 5; v <= RENT_SCATTER_YMAX; v += 5)
+    h += `<line x1="${ML}" y1="${Y(v).toFixed(1)}" x2="${W - MR}" y2="${Y(v).toFixed(1)}" class="cbase" opacity=".35"/>` + lbl(ML - 5, Y(v) + 3, v + "%", "end");
+  h += `<line x1="${ML}" y1="${H - MB}" x2="${W - MR}" y2="${H - MB}" class="cbase"/>`;
+  ticks.forEach(v => h += lbl(X(v), H - MB + 13, v >= 1000 ? v / 1000 + " тыс" : String(v), v === lo ? "start" : v === hi ? "end" : "middle"));
+  if (RD.med != null) {
+    const xm = X(RD.med);
+    h += `<line x1="${xm.toFixed(1)}" y1="${MT}" x2="${xm.toFixed(1)}" y2="${H - MB}" class="cref"/>` +
+      lbl(xm + (xm > (ML + W - MR) / 2 ? -4 : 4), MT + 8, "медиана " + fmt(Math.round(RD.med)), xm > (ML + W - MR) / 2 ? "end" : "start");
   }
-  return `<table class="heat"><tr><th>Дорогая станция</th><th>₽/м²/мес</th><th>Дешёвая станция</th><th>₽/м²/мес</th></tr>${rows}</table>`;
+  const yMed = median(RD.pts.map(p => p.y));
+  if (yMed != null) {
+    h += `<line x1="${ML}" y1="${Y(yMed).toFixed(1)}" x2="${W - MR}" y2="${Y(yMed).toFixed(1)}" class="cref"/>` +
+      lbl(ML + 4, Y(yMed) - 4, "доходность, медиана " + f1(yMed) + "%", "start");
+  }
+  RD.ptsDer.forEach(p => { h += `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="1.8" fill="#7d93a8" opacity=".5"/>`; });
+  RD.pts.forEach(p => { h += `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="2" fill="${p.a ? "#38c172" : "#3aa3ff"}" opacity=".75"/>`; });
+  return svgWrap(h, W, H, "Ставка аренды за м² и доходность", "rentsc");
+}
+
+// Таблица станций Москвы: уникальные объекты у станции (5+), ставка с поправкой
+// на размер (по ней станции сравнимы), фактическая медиана и медианная площадь.
+// Строки кликабельны — поиск по станции в таблице объявлений.
+function rentMetroTable(RD) {
+  const rows = RD.metro;
+  if (!rows.length) return `<div class="hint">${RD.mskN
+    ? "В выборке нет станций Москвы с 5 и более уникальными объектами"
+    : "В выборке нет объектов Москвы с фактической ставкой — станции не считаются" +
+      (RD.region.length ? "; Подмосковье — по городам, ниже" : "")}</div>`;
+  return `<table class="heat rentT"><colgroup><col style="width:31%"><col style="width:16%"><col style="width:21%"><col style="width:16%"><col style="width:16%"></colgroup>` +
+    `<tr><th title="Станция метро — первая названная в объявлении">Станция</th><th title="Уникальные объекты с фактической ставкой">Объекты</th>` +
+    `<th title="Медиана ставки в пересчёте на средний по выборке размер помещений — по ней станции сравнимы между собой">С поправкой</th>` +
+    `<th title="Медиана фактической ставки, ₽/м² в месяц">Факт</th><th title="Медианная площадь объекта">S, м²</th></tr>` +
+    rows.map(v => `<tr class="rentRow" data-q="${esc(v.s)}" title="объекты станции ${esc(v.s)} · объявлений: ${v.lots}">` +
+      `<td class="rl"><b>${esc(v.s)}</b></td><td>${v.n}</td><td><b>${fmt(Math.round(v.adj))}</b></td><td>${fmt(Math.round(v.med))}</td>` +
+      `<td>${Math.round(v.area)}</td></tr>`).join("") + `</table>`;
+}
+
+// Дорогие и дешёвые рядом: place(a) — дорогая, place(b) — дешёвая
+function rentPairTable(head, hi, lo, emptyMsg, clickable) {
+  if (!hi.length && !lo.length) return emptyMsg ? `<div class="hint">${emptyMsg}</div>` : "";
+  const cell = (v, first) => {
+    if (!v) return `<td class="rl">—</td><td>—</td>`;
+    const rate = `<b>${fmt(Math.round(v.adj))}</b>`;
+    if (!clickable) return `<td class="rl"><b>${esc(v.s)}</b></td><td${first ? ' class="hi"' : ""}>${rate}</td>`;
+    return `<td class="rl rentRow" data-q="${esc(v.s)}" title="объекты: ${esc(v.s)}"><b>${esc(v.s)}</b></td>` +
+      `<td class="${first ? "hi " : ""}rentRow" data-q="${esc(v.s)}">${rate}</td>`;
+  };
+  let rows = "";
+  for (let i = 0; i < Math.max(hi.length, lo.length); i++) rows += `<tr>${cell(hi[i], true)}${cell(lo[i], false)}</tr>`;
+  const unit = ` <span title="₽/м² в месяц с поправкой на размер">₽/м²</span>`;
+  return `<table class="heat rentT"><colgroup><col style="width:35%"><col style="width:15%"><col style="width:35%"><col style="width:15%"></colgroup>` +
+    `<tr><th>${head[0]}</th><th>${unit}</th><th>${head[1]}</th><th>${unit}</th></tr>${rows}</table>`;
 }
 
 // Ставки-лидеры: две колонки коротких строк — дорогие и дешёвые объявления
 function rentRateLists(top, low) {
-  const list = rows => rows.map(r => `<div class="rentli"><b>${fmt(Math.round(r.rent_month / r.area))}</b> ₽/м² · ` +
-    `${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((r.address || r.title || "объект").slice(0, 34))}</a>` : esc((r.address || r.title || "объект").slice(0, 34))}` +
-    `${r.tenant ? " · " + esc(r.tenant) : ""}</div>`).join("");
-  return `<div class="ag2"><div><div class="asub">Дорогие ставки</div>${list(top)}</div>
-    <div><div class="asub">Дешёвые ставки</div>${list(low)}</div></div>`;
+  const line = r => {
+    const name = r.address || r.title || "объект", rate = Math.round(rentRate(r));
+    const tip = `${fmt(rate)} ₽/м² · ${r.area ? Math.round(r.area) + " м² · " : ""}${rub(r.rent_month)}/мес` +
+      `${r.tenant ? " · " + r.tenant : ""} · ${name}`;
+    return `<div class="rentli" title="${esc(tip)}"><b>${fmt(rate)}</b> ₽/м² · ${r.area ? Math.round(r.area) + " м²" : ""} · ` +
+      `${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name)}` +
+      `${r.tenant ? " · " + esc(r.tenant) : ""}</div>`;
+  };
+  return `<div class="ag2 rentlists"><div><div class="asub">Дорогие ставки</div>${top.map(line).join("")}</div>
+    <div><div class="asub">Дешёвые ставки</div>${low.map(line).join("")}</div></div>`;
 }
 
-// Заявленное против фактического: где цифра продавца дальше всего от ставки
-function rentGapTable(rows) {
-  if (!rows.length) return `<div class="hint">Нет объявлений, где продавец назвал доходность или окупаемость и известна фактическая ставка</div>`;
-  return `<table class="heat"><tr><th>Адрес</th><th>Факт</th><th>Заявлено</th><th>Разница</th></tr>` +
-    rows.slice(0, 6).map(z => `<tr><td style="text-align:left">${z.r.url ? `<a href="${esc(z.r.url)}" target="_blank" rel="noopener">${esc((z.r.address || z.r.title || "объект").slice(0, 34))}</a>` : esc((z.r.address || z.r.title || "объект").slice(0, 34))}</td>
-      <td><b>${f1(z.fact)}%</b></td><td>${f1(z.claimed)}%</td>
-      <td class="${z.gap > 0 ? "warn" : "ok"}">${ppTxt(z.gap)}</td></tr>`).join("") + `</table>` +
-    `<div class="hint">заявлено — доходность продавца или 100 / окупаемость; разница — в п.п. к фактической ставке · сверять договор аренды</div>`;
-}
+// суммы потока: «3,1 млрд ₽», «945 млн ₽» — с единицей и десятыми
+const rentMoney = v => v == null ? "—" : fmtM(v) + (v >= 1e6 ? " ₽" : "");
 
 // Блок целиком: заполняет контейнеры, если они есть на странице (дашборд и
 // приложение используют одни и те же id). show — как показать объекты станции:
@@ -1463,62 +1550,82 @@ function renderRent(sel, objs, show) {
   const el = id => document.getElementById(id);
   if (!el("aRentKey")) return;
   const RD = rentData(sel, objs);
+  const put = (id, html) => { const e = el(id); if (e) e.innerHTML = html; };
   const tile = (lbl, big, sub) =>
     `<div><span class="lbl">${lbl}</span><b>${big}</b><span class="sub">${sub}</span></div>`;
   const greyt = (lbl, big, sub) =>
-    `<div style="opacity:.82"><span class="lbl">${lbl} · <i>оценка</i></span><b>${big}</b><span class="sub">${sub}</span></div>`;
+    `<div style="opacity:.82"><span class="lbl">${lbl}</span><b>${big}</b><span class="sub">${sub}</span></div>`;
+  const rate = v => v != null ? fmt(Math.round(v)) + " ₽" : "—";
+  const width = id => (el(id) ? el(id).clientWidth : 0) || 340;
   const pctReal = RD.n.sel ? Math.round(RD.n.real / RD.n.sel * 100) : 0;
+  const [msk, mo] = RD.reg;
   el("aRentKey").innerHTML = [
-    tile("Ставка за м²", RD.med != null ? fmt(Math.round(RD.med)) + " ₽" : "—",
+    tile("Ставка за м²", rate(RD.med),
       RD.med != null ? `в месяц · медиана · 10–90%: ${fmt(Math.round(RD.q10))}–${fmt(Math.round(RD.q90))}` : "нет фактических ставок"),
-    tile("Ставка за м² в год", RD.medY != null ? fmt(Math.round(RD.medY)) + " ₽" : "—",
-      RD.medY != null ? "медиана · то же × 12" : "нет фактических ставок"),
+    tile("Ставка за м² в год", rate(RD.medY), RD.medY != null ? "медиана · то же × 12" : "нет фактических ставок"),
     tile("Ставка на лот", RD.lot != null ? rub(Math.round(RD.lot)) : "—",
       RD.lot != null ? "в месяц · медиана по фактическим ставкам" : "нет фактических ставок"),
     tile("Фактических ставок", nAnn(RD.n.real),
-      `${pctReal}% выборки · без ставки — ${nAnn(Math.max(0, RD.n.sel - RD.n.real))}`),
-    greyt("Ставка за м² по окупаемости", RD.medDer != null ? fmt(Math.round(RD.medDer)) + " ₽" : "—",
-      RD.medDer != null ? `в месяц · из окупаемости · ${nAnn(RD.n.der)}` : "нет выведенных ставок"),
-    tile("Метр отбивается", RD.years != null ? years(RD.years) : "—",
-      "цена м² ÷ годовая ставка · медиана"),
-  ].join("") + `<div class="hint" style="grid-column:1/-1;margin-top:0">основные цифры — только по фактическим ставкам (карточка или МАП с детальной страницы) · ` +
-    `серая серия — ставка выведена из заявленной продавцом окупаемости, это оценка, а не факт</div>`;
-  el("aRentMetro").innerHTML = rentMetroTable(RD.metro) +
-    `<div class="hint">станции с 5+ объектами с фактической ставкой · клик по строке — объекты станции в таблице · ` +
-    `«лет на м²» — за сколько лет ставка отбивает цену метра (медиана) · ставки вне 50–40 000 ₽/м² не учитываются (ошибка данных)</div>`;
-  el("aRentSize").innerHTML = chartBars2(RD.size.map(z => ({ l: z.l,
+      `${pctReal}% выборки · без ставки — ${nAnn(Math.max(0, RD.n.sel - RD.n.real - RD.n.dropped))}` +
+      (RD.n.dropped ? `<br>отброшено как ошибка: ${nAnn(RD.n.dropped)}` : "")),
+    greyt("Ставка по окупаемости", rate(RD.medDer),
+      RD.medDer != null ? `в месяц · выведена из окупаемости · ${nAnn(RD.n.der)}` : "нет выведенных ставок"),
+    tile("Москва / Подмосковье", msk.med != null || mo.med != null ? `${rate(msk.med)} / ${rate(mo.med)}` : "—",
+      "медиана ставки за м² в месяц · менее 5 объявлений — «—»"),
+  ].join("") + `<div class="hint" style="grid-column:1/-1;margin-top:0">основные цифры — по объявлениям с фактической ставкой (карточка или МАП с детальной страницы) · ` +
+    `ставка вне ${fmt(RENT_RATE_MIN)}–${fmt(RENT_RATE_MAX)} ₽/м² — ошибка данных, не учитывается · ` +
+    `серая плитка — ставка, выведенная из заявленной продавцом окупаемости: оценка, а не факт</div>`;
+  put("aRentMetro", rentMetroTable(RD));
+  put("aRentMetroHint", RD.metro.length ? `Москва, станции с 5 и более уникальными объектами · «с поправкой» — ставка в пересчёте на средний по выборке размер помещений` +
+    (RD.sizeK != null ? ` (метр до 50 м² дороже метра от 500 м² в ${RD.sizeK.toFixed(1).replace(".", ",")} раза)` : "") +
+    `: без поправки «дорогими» выглядят станции с мелкими помещениями · «факт» — медиана фактической ставки, ₽/м² в месяц · S — медианная площадь · ` +
+    `клик по строке — объявления станции` : "");
+  // меньше четырёх станций — «дорогая» и «дешёвая» были бы одной и той же
+  put("aRentStations", (RD.metro.length >= 4 ? rentPairTable(["Дорогая станция", "Дешёвая станция"], RD.metroHi, RD.metroLo, "", true) : "") +
+    (RD.metro.length ? `<div class="hint">станции Москвы с 5 и более уникальными объектами` +
+      (RD.metro.length >= 4 ? " · по ставке с поправкой на размер · клик — объявления станции"
+        : ` — в выборке их только ${RD.metro.length}: сравнивать не с чем`) + `</div>` : ""));
+  put("aRentRegion", (RD.region.length >= 4 ? rentPairTable(["Дорогой город", "Дешёвый город"], RD.regHi, RD.regLo, "", false) : "") +
+    `<div class="hint">` + (RD.region.length < 4
+      ? `В выборке ${RD.region.length ? "только " + RD.region.length : "нет"} город` + plur(RD.region.length, ["", "а", "ов"]) +
+        " Подмосковья с 5 и более уникальными объектами — сравнивать не с чем. "
+      : "") +
+    `Область — по городам, а не по станциям: объекты в Подмосковье привязаны к ближайшему метро Москвы, и по станциям разные города смешиваются</div>`);
+  put("aRentSize", chartBars2(RD.size.map(z => ({ l: z.l,
       a: z.med != null ? { v: z.med, t: fmt(Math.round(z.med)) } : null,
       b: z.der != null ? { v: z.der, t: fmt(Math.round(z.der)) } : null })),
       { lTitle: "Площадь", aTitle: "Факт", bTitle: "Оценка", bCls: "gr" }) +
     `<div class="hint">медиана ₽/м² в месяц · синий — фактические ставки (${fmt(RD.n.real)}), серый — выведенные из окупаемости (${fmt(RD.n.der)}) · ` +
-    `в маленьких помещениях ставка за метр выше</div>`;
-  el("aRentAnchor").innerHTML = chartHBars(RD.anchor.filter(z => z.med != null).map(z => ({
+    `менее 5 объявлений — «—» · в маленьких помещениях ставка за метр выше</div>`);
+  put("aRentAnchor", chartHBars(RD.anchor.filter(z => z.med != null).map(z => ({
       l: z.l, v: z.med, t: fmt(Math.round(z.med)) + " · " + fmt(z.n) + " об." })),
-      { W: 300, ML: 96, MR: 92, title: "Ставка по типу арендатора" }) +
-    `<div class="hint">медиана ₽/м² в месяц по фактическим ставкам · «без имени» — арендатор есть, название не указано</div>`;
-  el("aRentSrc").innerHTML = chartHBars(RD.src.map(z => ({ l: z.l, v: z.med, t: fmt(Math.round(z.med)) })),
-      { W: 300, ML: 86, MR: 62, title: "Ставка по источникам" }) +
-    `<div class="hint">медиана ₽/м² в месяц по фактическим ставкам (не менее 3 объявлений)</div>`;
-  el("aRentScatter").innerHTML = rentScatterSvg(RD, 420, 200) +
-    `<div class="lg"><span><i style="background:#38c172"></i>якорная сеть</span><span><i style="background:#3aa3ff"></i>другая сеть</span>` +
+      { W: width("aRentAnchor"), ML: 96, MR: 96, title: "Ставка по типу арендатора" }) +
+    `<div class="hint">медиана ₽/м² в месяц по фактическим ставкам · после ставки — число объявлений · менее 5 — не показывается<br>` +
+    `«без имени» — арендатор в объявлении не назван: нет названия или нет самого арендатора</div>`);
+  put("aRentSrc", chartHBars(RD.src.map(z => ({ l: z.l, v: z.med, t: fmt(Math.round(z.med)) + " · " + fmt(z.n) })),
+      { W: width("aRentSrc"), ML: 74, MR: 104, title: "Ставка по источникам" }) +
+    `<div class="hint">медиана ₽/м² в месяц по фактическим ставкам · после ставки — число объявлений · источники с не менее 5 объявлений<br>` +
+    `источники собирают разные доли рынка — это о базе, а не о рынке</div>`);
+  const ws = width("aRentScatter");
+  put("aRentScatter", rentScatterSvg(RD, ws, Math.min(240, Math.max(150, ws * 0.47))) +
+    `<div class="lg"><span><i style="background:#38c172"></i>якорная сеть</span><span><i style="background:#3aa3ff"></i>другая сеть или без арендатора</span>` +
     `<span><i style="background:#7d93a8"></i>оценка из окупаемости</span></div>` +
-    `<div class="hint">каждая точка — объявление · по горизонтали — ₽/м² в месяц (логарифмическая шкала), по вертикали — доходность · ` +
-    `линия — медиана ставки · выше 20% не показано</div>`;
-  el("aRentGap").innerHTML = rentGapTable(RD.gap);
-  el("aRentStations").innerHTML = rentStationTable(RD.metroHi, RD.metroLo) +
-    `<div class="hint">по медиане ₽/м² в месяц, станции с 5+ объектами с фактической ставкой · клик — объекты станции</div>`;
-  el("aRentTop").innerHTML = rentRateLists(RD.top, RD.low) +
-    `<div class="hint">объявления с фактической ставкой · клик по адресу — карточка у источника</div>`;
+    `<div class="hint">каждая точка — объявление · по горизонтали — ₽/м² в месяц (логарифмическая шкала, обрезана по 1–99 перцентилям: крайние точки прижаты к краям), ` +
+    `по вертикали — доходность · пунктир — медианы` +
+    (RD.hiddenY ? ` · доходность выше ${RENT_SCATTER_YMAX}% — у ${nAnn(RD.hiddenY)}, на карте не показаны` : "") + `</div>`);
+  put("aRentTop", rentRateLists(RD.top, RD.low));
+  put("aRentTopHint", "объявления с фактической ставкой: ₽/м² · площадь · адрес (полная строка — в подсказке) · клик по адресу — карточка у источника");
+  const F = RD.flow;
   el("aRentFlow").innerHTML = [
-    tile("Поток по факту", RD.flow.mR ? fmtCap(RD.flow.mR) + "/мес" : "—",
-      `${nObj(RD.flow.nR)} · в год ${RD.flow.yR ? fmtCap(RD.flow.yR) : "—"}`),
-    greyt("Поток по оценке", RD.flow.mD ? fmtCap(RD.flow.mD) + "/мес" : "—",
-      `${nObj(RD.flow.nD)} · в год ${RD.flow.yD ? fmtCap(RD.flow.yD) : "—"}`),
-    tile("Москва, факт", RD.flow.mskR ? fmtCap(RD.flow.mskR) + "/мес" : "—", "арендный поток выборки"),
-    tile("Подмосковье, факт", RD.flow.moR ? fmtCap(RD.flow.moR) + "/мес" : "—", "арендный поток выборки"),
-  ].join("") + `<div class="hint" style="grid-column:1/-1;margin-top:0">по уникальным объектам выборки (один лот — один раз) · ` +
-    `факт — известная ставка, оценка — выведена из заявленной окупаемости; суммы — объявления, а не подтверждённые договоры</div>`;
-  document.querySelectorAll(".rentRow").forEach(rowEl =>
+    tile("Поток по факту", F.mR ? rentMoney(F.mR) + "/мес" : "—", `${nObj(F.nR)} · в год ${F.yR ? rentMoney(F.yR) : "—"}`),
+    greyt("Поток по оценке", F.mD ? rentMoney(F.mD) + "/мес" : "—", `${nObj(F.nD)} · в год ${F.yD ? rentMoney(F.yD) : "—"}`),
+    tile("Москва, факт", F.mskR ? rentMoney(F.mskR) + "/мес" : "—", `${nObj(F.mskN)} выборки · арендный поток`),
+    tile("Подмосковье, факт", F.moR ? rentMoney(F.moR) + "/мес" : "—", `${nObj(F.moN)} выборки · арендный поток`),
+  ].join("") + `<div class="hint" style="grid-column:1/-1;margin-top:0">по уникальным объектам выборки (один лот — один раз) · факт — известная ставка, оценка — выведена из заявленной окупаемости · ` +
+    (F.badN ? `исключено ${nObj(F.badN)} со ставкой вне ${fmt(RENT_RATE_MIN)}–${fmt(RENT_RATE_MAX)} ₽/м² (${rentMoney(F.badM)}/мес) · ` : "") +
+    (F.hiN && F.mR ? `в том числе ${Math.round(F.hiM / F.mR * 100)}% — объекты с доходностью выше ${YIELD_HIGH}% (нетипично, ставку проверять) · ` : "") +
+    `суммы — объявления, а не подтверждённые договоры</div>`;
+  document.querySelectorAll(".rentRow[data-q]").forEach(rowEl =>
     rowEl.addEventListener("click", () => show(rowEl.dataset.q)));
 }
 
@@ -1867,7 +1974,8 @@ function buildCtx(rows) {
   c.ppmMean = tmean(c.ppmAll.map(r => r.price_per_m2));
   c.ppmMed = median(c.ppmAll.map(r => r.price_per_m2));
   // аренда за метр — только по фактической ставке: выведенная из окупаемости — допущение
-  c.rentAll = sel.filter(r => r.rent_month > 0 && !r.rent_derived && r.area > 0);
+  // ставка вне 50–40 000 ₽/м² — ошибка данных (то же правило, что в блоке «Аренда»)
+  c.rentAll = sel.filter(r => r.rent_month > 0 && !r.rent_derived && rentRateOk(r));
   const rentM2 = c.rentAll.map(r => r.rent_month / r.area);
   c.rentMean = tmean(rentM2);
   c.rentMed = median(rentM2);
@@ -2231,7 +2339,7 @@ function renderMarket() {
       c.ppmAll.length ? `медиана ${rub(c.ppmMed)} · ${nAnn(c.ppmAll.length)}`
                      : "в выборке нет объектов с ценой и площадью"),
     tile("Средняя ставка аренды за м²", rub(c.rentMean),
-      c.rentAll.length ? `за м² в месяц · медиана ${rub(c.rentMed)}<br>в год ≈ ${fmt(Math.round(c.rentMean * 12 / 1000))} тыс. ₽/м² · ` +
+      c.rentAll.length ? `за м² в месяц · медиана ${rub(c.rentMed)}<br>в год · медиана ${rub(c.rentMed * 12)}/м² · ` +
                       `${nAnn(c.rentAll.length)} с фактической ставкой`
                      : "в выборке нет объектов с фактической ставкой аренды"),
     tile("Общая площадь на продажу", c.areaTotal ? fmtAreaBig(c.areaTotal) : "—",
