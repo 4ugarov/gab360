@@ -354,6 +354,55 @@
             font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase;
             letter-spacing:.5px; scroll-margin-top:66px; }   /* ниже закреплённого заголовка приложения */
   .agroup.first { margin-top:4px; padding-top:0; border-top:none; }
+  /* ---------- карта предложения: панель на вкладке «Локация» ---------- */
+  .terrbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:0 0 8px; font-size:12px; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; flex:0 0 auto; }
+  .segbtn { background:var(--panel2); color:var(--muted); border:none; padding:8px 14px; font-size:12.5px;
+            cursor:pointer; font-variant-numeric:tabular-nums; }
+  .segbtn + .segbtn { border-left:1px solid var(--border); }
+  .segbtn.on { background:var(--accent); color:#fff; font-weight:600; }
+  .segbtn:focus-visible, .terrm select:focus-visible, .terrtable tr:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .terrm { display:flex; flex:1 1 150px; min-width:0; align-items:center; gap:6px; color:var(--muted); white-space:nowrap; }
+  .terrm select { flex:1; min-width:0; background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px;
+                  padding:8px; font-size:12.5px; outline:none; }
+  .terrsum { display:block; color:var(--muted); font-size:10.5px; margin:0 0 6px; font-variant-numeric:tabular-nums; }
+  .terrsvg { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .terrsvg, .scroll.terrtable { scrollbar-width:thin; scrollbar-color:#44576b transparent; }
+  .terrsvg::-webkit-scrollbar, .terrtable::-webkit-scrollbar { height:8px; width:8px; }
+  .terrsvg::-webkit-scrollbar-thumb, .terrtable::-webkit-scrollbar-thumb { background:#44576b; border-radius:4px; }
+  .terrbox { position:relative; width:fit-content; margin:0 auto; }
+  .terrbox svg { display:block; }
+  .tf { stroke:#0f1720; stroke-width:1; cursor:pointer; }
+  .tf.off { cursor:default; }
+  .tf.on { stroke:var(--text); stroke-width:2.4; }
+  .tray { fill:none; stroke:rgba(219,230,240,.16); stroke-width:.7; pointer-events:none; }
+  .tbub { fill:rgba(219,230,240,.06); stroke:rgba(219,230,240,.28); stroke-width:1; pointer-events:none; }
+  .tlab, .tval, .tctx { text-anchor:middle; pointer-events:none; paint-order:stroke; stroke-linejoin:round; stroke-width:3px; }
+  .tlab { font-size:11px; font-weight:600; }
+  .tval { font-size:10px; font-variant-numeric:tabular-nums; }
+  .tctx { font-size:11px; fill:var(--muted); }
+  .terrtip { position:absolute; z-index:6; display:none; min-width:240px; max-width:330px; padding:9px 11px; border-radius:10px;
+             background:var(--panel2); border:1px solid var(--accent); color:var(--text); font-size:12px; line-height:1.45;
+             pointer-events:none; box-shadow:0 4px 14px rgba(0,0,0,.45); font-variant-numeric:tabular-nums; }
+  .terrtip .tt-h { font-weight:600; margin-bottom:4px; }
+  .terrtip > div { display:flex; justify-content:space-between; gap:12px; }
+  .terrtip > div > span:first-child { color:var(--muted); }
+  .terrtip .src { white-space:normal; }
+  .terrtip .tt-f { display:block; margin-top:6px; color:var(--accent); }
+  .terrleg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:8px; font-size:10.5px; color:var(--muted); }
+  .terrleg i { display:inline-block; width:130px; height:9px; border-radius:3px; }
+  .hint.terrsub { margin-top:12px; }
+  .scroll.terrtable { max-height:none; overflow:auto; }
+  .heat.terrT { min-width:620px; font-size:11px; }
+  .heat.terrT th { font-size:9.5px; letter-spacing:0; }
+  .heat.terrT th:first-child, .heat.terrT td:first-child { width:auto; }
+  .heat.terrT td .src { font-size:10px; }
+  .heat.terrT td b { color:var(--text); font-size:11px; }
+  .heat.terrT td b.y { color:var(--green); }
+  .heat.terrT tr.terrRow { cursor:pointer; }
+  .heat.terrT tr.terrRow:active td { background:var(--panel2); }
+  .heat.terrT tr.terrRow.on td { background:rgba(58,163,255,.16); }
+  .heat.terrT tr.terrnone td { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -474,7 +523,31 @@
         <div class="hint" style="margin:8px 0 4px">Экстремумы выборки</div><div id="aExtremes"></div></div>
     </div>
     <div class="atabpane" data-pane="geo">
-      <div class="ana-note">по выборке · тап по строке — поиск по станции или городу</div>
+      <div class="ana-note">по выборке · тап по территории на карте — её объекты в списке, повторный тап — снять · тап по строке — поиск по станции или городу</div>
+      <div class="asec"><h4>Карта предложения: округа Москвы и городские округа МО</h4>
+        <div class="terrbar">
+          <div class="seg" role="group" aria-label="Территория карты">
+            <button type="button" class="segbtn on" data-scope="msk" aria-pressed="true">Москва</button>
+            <button type="button" class="segbtn" data-scope="mo" aria-pressed="false">Подмосковье</button>
+          </div>
+          <label class="terrm">Показатель
+            <select id="terrMetric" aria-label="Показатель на карте">
+              <option value="n">Объекты на продаже</option>
+              <option value="ppm">Цена метра, ₽/м²</option>
+              <option value="y">Доходность, %</option>
+              <option value="rate">Ставка аренды, ₽/м² в месяц</option>
+              <option value="ten">Доля объектов с арендатором, %</option>
+            </select>
+          </label>
+        </div>
+        <div class="terrsum" id="terrSum"></div>
+        <div class="terrsvg"><div class="terrbox" id="terrMap"></div></div>
+        <div class="terrleg" id="terrLegend"></div>
+        <div class="hint terrsub">Территории выборки · тап по строке — тот же фильтр, что на карте · таблицу можно прокрутить вбок</div>
+        <div class="scroll terrtable" id="terrTable"></div>
+        <div class="hint">счёт — по уникальным объектам · цена метра с поправкой — медиана с поправкой на размер помещения (фактическая — рядом) ·
+          доходность и ставка аренды — по объектам с фактической ставкой · тёмный контур и «—» — менее 5 объектов</div>
+      </div>
       <div class="asec"><h4>Города: Москва / Подмосковье</h4><div id="aCityChart"></div><div class="scroll" id="geoCity"></div></div>
       <div class="asec"><h4>Станции с высокой доходностью: ≥5 объектов с фактической ставкой</h4><div id="aMetroYield2"></div></div>
       <div class="asec"><h4>Топ-20 метро</h4><div class="scroll" id="geoMetro"></div></div>
@@ -530,6 +603,10 @@
   <span id="dupLabel"></span>
   <button id="dupReset">Сбросить</button>
 </div>
+<div class="resetbar" id="terrBar" style="display:none">
+  <span id="terrLabel"></span>
+  <button id="terrReset">Сбросить</button>
+</div>
 <div class="list" id="list"></div>
 <div style="padding:0 14px 20px;">
   <button class="more" id="more" style="display:none">Показать ещё</button>
@@ -545,7 +622,7 @@ const CHIPS = [
 ];
 let DATA = { listings: [], price_changes: [], price_history: [], generated_at: "", new_cutoff: "" };
 let state = { chip: "", src: "", yMin: "", q: "", price: "", area: "",
-              tenant: "", seg: null, dup: "", region: "", metroMax: "" };
+              tenant: "", seg: null, dup: "", region: "", metroMax: "", terr: "" };
 let shown = 0;
 const PAGE = 30;
 
@@ -1629,6 +1706,490 @@ function renderRent(sel, objs, show) {
     rowEl.addEventListener("click", () => show(rowEl.dataset.q)));
 }
 
+// ---------- карта предложения: округа Москвы и городские округа МО ----------
+// Территория объекта (округ Москвы или городской округ МО) определена при сборке
+// данных (territory.py): координаты s5d → адрес → станция метро → город. Здесь
+// только агрегаты по выборке. Счёт ведётся по уникальным объектам (одно
+// объявление на объект — как по станциям блока «Аренда»), объявления показаны
+// рядом. Контуры — OpenStreetMap (лицензия ODbL), атрибуция — под картой.
+const TERR_MIN_OBJ = 5;      // меньше — медиана говорит о двух-трёх продавцах
+const TERR_MIN_VAL = 3;      // минимум объектов с самим показателем (доходность, ставка)
+// пределы шкалы «к медиане выборки»: берётся наименьший, в который укладывается 80% территорий
+const TERR_LIM = [0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.80, 1.00, 1.50, 2.00, 3.00];
+// показатели переключателя: kind «seq» — шкала «меньше—больше», «rel» — относительно медианы
+// выборки; better — с какой стороны медианы территория лучше (зелёная); lo / hi — слова легенды
+const TERR_METRICS = [
+  { id: "n",    label: "Объекты на продаже",             kind: "seq" },
+  { id: "ppm",  label: "Цена метра, ₽/м²",               kind: "rel", better: "low",  lo: "дешевле", hi: "дороже" },
+  { id: "y",    label: "Доходность, %",                  kind: "rel", better: "high", lo: "ниже",    hi: "выше" },
+  { id: "rate", label: "Ставка аренды, ₽/м² в месяц",    kind: "rel", better: "high", lo: "ниже",    hi: "выше" },
+  { id: "ten",  label: "Доля объектов с арендатором, %", kind: "rel", better: "high", lo: "реже",    hi: "чаще" },
+];
+const TERR_NONE = "#131c26";                         // нет данных (менее 5 объектов)
+const TERR_NEUTRAL = [58, 77, 97], TERR_GOOD = [56, 193, 114], TERR_BAD = [232, 112, 95];
+const TERR_SEQ = [[0, [44, 66, 90]], [0.55, [58, 163, 255]], [1, [176, 222, 255]]];
+let terrMetric = "n", terrScope = "msk", terrFocusKey = "";
+const TERR_NAME = {};
+
+function terrGeo() {
+  const g = DATA.geo;
+  if (!g || !g.features || !g.features.length) return null;
+  if (!TERR_NAME.__ok) {
+    TERR_NAME.__ok = 1;
+    g.features.forEach(f => { if (f.k !== 1) TERR_NAME[f.key] = f.n + (f.h ? " (" + f.h + ")" : ""); });
+  }
+  return g;
+}
+const terrName = k => { terrGeo(); return TERR_NAME[k] || k || ""; };
+const isMoKey = k => k.startsWith("МО:");
+// после смены региона: территория не из выбранного региона дала бы пустой список
+function terrKeepRegion() {
+  if (state.terr && state.region && isMoKey(state.terr) !== (state.region === "mo")) state.terr = "";
+}
+
+// агрегаты выборки по территориям — по уникальным объектам
+function terrData(sel) {
+  const objs = pickObj(sel);
+  const by = new Map();
+  const g = k => {
+    let v = by.get(k);
+    if (!v) by.set(k, v = { key: k, n: 0, lots: 0, ppmA: [], ppmF: [], y: [], rate: [], ten: 0 });
+    return v;
+  };
+  // объект с метром на порядок дороже медианы — ошибка цены или площади (то же правило, что в «стоимости базы»)
+  const allPpm = objs.filter(r => r.price_per_m2 > 0);
+  const m0 = median(allPpm.map(r => r.price_per_m2));
+  const okPpm = r => r.price_per_m2 > 0 && (m0 == null || r.price_per_m2 <= m0 * 10);
+  const withPpm = objs.filter(okPpm);
+  // поправка на размер — как в блоке «Аренда»: метр маленького помещения дороже, и округ
+  // с мелкими помещениями без поправки всегда «дорогой»; в маленькой группе (менее 20
+  // объектов) поправка не делается
+  const ppmMed = median(withPpm.map(r => r.price_per_m2));
+  const bcnt = SZB.map(sg => withPpm.filter(r => sizeBucketOf(r) === sg).length);
+  const bmed = SZB.map((sg, i) => bcnt[i] >= 20 ? median(withPpm.filter(r => sizeBucketOf(r) === sg).map(r => r.price_per_m2)) : null);
+  const adj = r => {
+    const i = SZB.indexOf(sizeBucketOf(r));
+    return ppmMed != null && bmed[i] != null ? r.price_per_m2 * ppmMed / bmed[i] : r.price_per_m2;
+  };
+  let noMsk = 0, noOther = 0;
+  objs.forEach(r => {
+    const k = r.terr || "";
+    if (!k) { if (isMsk(r)) noMsk++; else noOther++; return; }
+    const v = g(k);
+    v.n++;
+    if (okPpm(r)) { v.ppmA.push(adj(r)); v.ppmF.push(r.price_per_m2); }
+    // доходность — только по фактической ставке (правило аналитики), ставка — с отсевом ошибок
+    if (isReal(r) && r.yield_pct > 0) v.y.push(r.yield_pct);
+    if (rentReal(r)) v.rate.push(rentRate(r));
+    if (r.has_tenant) v.ten++;
+  });
+  sel.forEach(r => { if (r.terr) g(r.terr).lots++; });
+  const md = a => a.length >= TERR_MIN_VAL ? median(a) : null;
+  const rows = [...by.values()].map(v => {
+    const on = v.n >= TERR_MIN_OBJ;          // на карте и в таблице — одни и те же медианы
+    return { key: v.key, n: v.n, lots: v.lots, on,
+             ppm: on ? md(v.ppmA) : null, ppmF: on ? md(v.ppmF) : null,
+             y: on ? md(v.y) : null, yN: v.y.length,
+             rate: on ? md(v.rate) : null, rateN: v.rate.length,
+             ten: on && v.n ? 100 * v.ten / v.n : null };
+  }).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1));
+  const bmap = new Map();
+  rows.forEach(v => bmap.set(v.key, v));
+  return { rows, by: bmap, objN: objs.length, lotN: sel.length, noMsk, noOther,
+           med: { ppm: median(withPpm.map(adj)),
+                  y: median(objs.filter(r => isReal(r) && r.yield_pct > 0).map(r => r.yield_pct)),
+                  rate: median(objs.filter(rentReal).map(rentRate)),
+                  ten: objs.length ? 100 * objs.filter(r => r.has_tenant).length / objs.length : null } };
+}
+
+// ---- цвет: последовательная шкала «меньше—больше» и расходящаяся от медианы
+const terrRgb = c => "rgb(" + c.map(Math.round).join(",") + ")";
+function terrScale(stops, t) {
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < stops.length; i++)
+    if (t <= stops[i][0]) {
+      const a = stops[i - 1], b = stops[i], k = (t - a[0]) / (b[0] - a[0] || 1);
+      return a[1].map((v, j) => v + (b[1][j] - v) * k);
+    }
+  return stops[stops.length - 1][1];
+}
+const terrMix = (a, b, t) => a.map((v, j) => v + (b[j] - v) * Math.max(0, Math.min(1, t)));
+// светлая заливка — тёмная подпись: иначе текст на зелёном и голубом не читается
+const terrLight = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 > 0.5;
+const TERR_INK = "#e6eef5", TERR_INK_DARK = "#0b1420";
+
+// ---- геометрия: кольца — [широта, долгота, …] целые ×10⁴ (пределы поиска — те же единицы)
+function terrInside(lat, lon, r) {
+  let inside = false;
+  for (let i = 0; i < r.length - 2; i += 2) {
+    const y1 = r[i], x1 = r[i + 1], y2 = r[i + 2], x2 = r[i + 3];
+    if ((y1 > lat) !== (y2 > lat) && lon < (x2 - x1) * (lat - y1) / ((y2 - y1) || 1e-12) + x1) inside = !inside;
+  }
+  return inside;
+}
+function terrBBox(f) {
+  if (f._bb) return f._bb;
+  let la0 = 90e4, la1 = -90e4, lo0 = 180e4, lo1 = -180e4;
+  f.r.forEach(r => {
+    for (let i = 0; i < r.length; i += 2) {
+      if (r[i] < la0) la0 = r[i];
+      if (r[i] > la1) la1 = r[i];
+      if (r[i + 1] < lo0) lo0 = r[i + 1];
+      if (r[i + 1] > lo1) lo1 = r[i + 1];
+    }
+  });
+  f._bb = [la0, lo0, la1, lo1];
+  return f._bb;
+}
+// точка подписи и круга: центр тяжести самого большого кольца; если он вне контура
+// (подкова НАО, изогнутые округа области) — вершина, сдвинутая на треть к центру
+// и лежащая внутри, с наибольшим просветом до границы
+function terrLabelPoint(f) {
+  if (f._c) return f._c;
+  let big = f.r[0], ba = -1;
+  f.r.forEach(r => {
+    let la0 = 90e4, la1 = -90e4, lo0 = 180e4, lo1 = -180e4;
+    for (let i = 0; i < r.length; i += 2) {
+      if (r[i] < la0) la0 = r[i];
+      if (r[i] > la1) la1 = r[i];
+      if (r[i + 1] < lo0) lo0 = r[i + 1];
+      if (r[i + 1] > lo1) lo1 = r[i + 1];
+    }
+    const a = (la1 - la0) * (lo1 - lo0);
+    if (a > ba) { ba = a; big = r; }
+  });
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < big.length - 2; i += 2) {
+    const w = big[i + 1] * big[i + 2] - big[i + 3] * big[i];
+    a += w; cx += (big[i + 1] + big[i + 3]) * w; cy += (big[i] + big[i + 2]) * w;
+  }
+  let c = a ? [cy / (3 * a), cx / (3 * a)] : [big[0], big[1]];
+  if (!terrInside(c[0], c[1], big)) {
+    const K = Math.cos(c[0] / 1e4 * Math.PI / 180);
+    let best = null, bd = -1;
+    for (let i = 0; i < big.length - 2; i += 2) {
+      const p = [big[i] + (c[0] - big[i]) * 0.35, big[i + 1] + (c[1] - big[i + 1]) * 0.35];
+      if (!terrInside(p[0], p[1], big)) continue;
+      let d = 1e18;
+      for (let j = 0; j < big.length - 2; j += 4)
+        d = Math.min(d, (p[0] - big[j]) ** 2 + ((p[1] - big[j + 1]) * K) ** 2);
+      if (d > bd) { bd = d; best = p; }
+    }
+    if (best) c = best;
+  }
+  f._c = c;
+  return c;
+}
+// проекция: равнопромежуточная с поправкой на широту, вписанная в W×H с сохранением пропорций
+function terrProject(feats, maxW, maxH) {
+  const bb = feats.map(terrBBox);
+  const la0 = Math.min(...bb.map(b => b[0])), lo0 = Math.min(...bb.map(b => b[1]));
+  const la1 = Math.max(...bb.map(b => b[2])), lo1 = Math.max(...bb.map(b => b[3]));
+  const kx = Math.cos((la0 + la1) / 2e4 * Math.PI / 180), pad = 8;
+  const asp = (la1 - la0) / ((lo1 - lo0) * kx);
+  let W = Math.max(280, maxW), H = W * asp;
+  if (H > maxH) { H = maxH; W = Math.max(280, H / asp); }
+  const s = Math.min((W - 2 * pad) / ((lo1 - lo0) / 1e4 * kx), (H - 2 * pad) / ((la1 - la0) / 1e4));
+  const ox = pad + ((W - 2 * pad) - (lo1 - lo0) / 1e4 * kx * s) / 2, oy = pad + ((H - 2 * pad) - (la1 - la0) / 1e4 * s) / 2;
+  return { W: Math.round(W), H: Math.round(H) + 1, kx, s, X: lo => ox + (lo - lo0) / 1e4 * kx * s, Y: la => oy + (la1 - la) / 1e4 * s,
+           lat: py => la1 - (py - oy) / s * 1e4, lon: px => lo0 + (px - ox) / (kx * s) * 1e4 };
+}
+function terrRing(r, P) {
+  let d = "";
+  for (let i = 0; i < r.length; i += 2)
+    d += (i ? "L" : "M") + P.X(r[i + 1]).toFixed(1) + " " + P.Y(r[i]).toFixed(1);
+  return d + "Z";
+}
+const terrValTxt = (m, x) => m.id === "n" ? fmt(x) : m.id === "ppm" ? fmtK(x)
+  : m.id === "y" ? f1(x) + "%" : m.id === "ten" ? Math.round(x) + "%" : fmt(Math.round(x));
+
+function terrTip(v, TD, act, touch) {
+  const rel = (id, x) => TD.med[id] != null ? ` <span class="src">· ${pctTxt((x / TD.med[id] - 1) * 100)} к медиане</span>` : "";
+  const line = (k, val) => `<div><span>${k}</span><b>${val}</b></div>`;
+  // touch: подсказка открыта тапом — говорим, что сделает следующий тап
+  const foot = touch ? `<div class="tt-f">${act ? "Ещё раз — снять фильтр" : "Ещё раз — оставить в выборке только эту территорию"}</div>` : "";
+  return `<div class="tt-h"><b>${esc(terrName(v.key))}</b>${v.on ? "" : ` <span class="src">· менее ${TERR_MIN_OBJ} объектов</span>`}</div>` +
+    line("Объекты", `${fmt(v.n)} <span class="src">· ${TD.objN ? Math.round(100 * v.n / TD.objN) : 0}% выборки</span>`) +
+    line("Объявления", fmt(v.lots)) +
+    line("₽/м² с поправкой", v.ppm != null ? fmtK(v.ppm) + rel("ppm", v.ppm) : "—") +
+    line("₽/м² фактическая", v.ppmF != null ? fmtK(v.ppmF) : "—") +
+    line("Доходность", v.y != null ? f1(v.y) + "%" + rel("y", v.y) +
+      ` <span class="src">· ${fmt(v.yN)} ${plur(v.yN, ["объект", "объекта", "объектов"])} с фактической ставкой</span>` : "—") +
+    line("Ставка аренды", v.rate != null ? fmt(Math.round(v.rate)) + " ₽/м²" + rel("rate", v.rate) : "—") +
+    line("С арендатором", v.ten != null ? Math.round(v.ten) + "%" + rel("ten", v.ten) : "—") + foot;
+}
+
+// объекты выборки, которых нет на этой карте: без территории — или с территорией другого
+// региона (Новая Москва и Зеленоград в адресах названы своим городом, а фильтр региона
+// считает Москвой только слово «Москва»); карта и таблица всегда сходятся с выборкой
+function terrAway(TD, isMo) {
+  const other = TD.rows.filter(v => isMo ? !isMoKey(v.key) : isMoKey(v.key)).reduce((s, v) => s + v.n, 0);
+  const none = TD.noMsk + TD.noOther;           // без территории объект не попадает ни на одну из карт
+  return { none, other, no: none + other };
+}
+
+function terrTableHtml(TD, isMo, active) {
+  const rows = TD.rows.filter(v => isMo ? isMoKey(v.key) : !isMoKey(v.key));
+  const head = `<colgroup><col style="width:25%"><col style="width:10%"><col style="width:9%"><col style="width:13%">` +
+    `<col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:10%"></colgroup>` +
+    `<tr><th>Территория</th><th>Объекты</th><th title="Объявления">Объявл.</th>` +
+    `<th title="Медиана цены метра с поправкой на размер">₽/м² с попр.</th>` +
+    `<th title="Фактическая медиана цены метра">₽/м² факт</th>` +
+    `<th title="Медиана доходности по объектам с фактической ставкой">Доходн.</th>` +
+    `<th title="Медиана ставки аренды за м² в месяц по фактической ставке">Аренда ₽/м²</th>` +
+    `<th title="Доля объектов выборки">Доля</th></tr>`;
+  const row = v => `<tr class="terrRow${active === v.key ? " on" : ""}" data-k="${esc(v.key)}" tabindex="0" role="button"` +
+    ` aria-pressed="${active === v.key}" title="${esc(terrName(v.key))}">` +
+    `<td class="rl">${esc(terrName(v.key))}</td><td><b class="n">${fmt(v.n)}</b></td><td class="src">${fmt(v.lots)}</td>` +
+    `<td>${v.ppm != null ? fmtK(v.ppm) : "—"}</td><td class="src">${v.ppmF != null ? fmtK(v.ppmF) : "—"}</td>` +
+    `<td>${v.y != null ? `<b class="y">${f1(v.y)}%</b>` : "—"}</td>` +
+    `<td>${v.rate != null ? fmt(Math.round(v.rate)) : "—"}</td>` +
+    `<td class="src">${!TD.objN || !v.n ? "0%" : 100 * v.n / TD.objN < 0.5 ? "&lt;1%" : Math.round(100 * v.n / TD.objN) + "%"}</td></tr>`;   // 19 объектов из 6 397 — «<1%», а не «0%»
+  const away = terrAway(TD, isMo), no = away.no, base = rows.reduce((s, v) => s + v.n, 0) + no;
+  const why = away.other
+    ? fmt(away.other) + " — территория другого региона" + (isMo ? " (Новая Москва и Зеленоград названы своим городом)" : "") +
+      (away.none ? ", " + fmt(away.none) + " — без территории" : "")
+    : "в адресе нет округа, станции или города";
+  const foot = no ? `<tr class="terrnone"><td class="rl" title="${esc(why)}">${away.other ? "Не на этой карте" : "Без территории"}</td>` +
+    `<td class="src">${fmt(no)}</td><td class="src" colspan="6">${base ? Math.round(100 * no / base) : 0}% выборки: ${why}</td></tr>` : "";
+  return `<table class="heat terrT">${head}${rows.map(row).join("")}${foot}</table>`;
+}
+
+// Панель целиком: cfg = { sel — активные объявления выборки БЕЗ фильтра по территории,
+// scope — "msk" | "mo" (иначе запоминается выбор), active — включённая территория,
+// toggle(key) — включить/снять фильтр, redraw() — перерисовать панель,
+// minW — наименьшая ширина карты в px (уже — прокрутка), maxH — наибольшая высота,
+// capTable — таблица не выше карты }.
+// Имена элементов: terrMap (обёртка с position:relative), terrMetric, terrSum, terrTable, terrLegend
+function renderTerr(cfg) {
+  const el = id => document.getElementById(id);
+  const g = terrGeo(), box = el("terrMap");
+  if (!box) return;
+  const TD = terrData(cfg.sel);
+  window.__terrTD = TD;                          // для сверки с независимым расчётом
+  if (cfg.scope) terrScope = cfg.scope;
+  const isMo = terrScope === "mo";
+  const grid = box.closest(".terrgrid");
+  if (grid) grid.classList.toggle("mo", isMo);       // карте области — колонка пошире (до расчёта ширины)
+  const msel = el("terrMetric");
+  if (msel && msel.value !== terrMetric) msel.value = terrMetric;
+  document.querySelectorAll(".segbtn[data-scope]").forEach(b => {
+    const on = b.dataset.scope === terrScope;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const rows = TD.rows.filter(v => isMo ? isMoKey(v.key) : !isMoKey(v.key));
+  const no = terrAway(TD, isMo).no, onMap = rows.reduce((s, v) => s + v.n, 0);
+  const word = terrAway(TD, isMo).other ? "не на карте" : "без территории";
+  if (el("terrSum")) el("terrSum").textContent = onMap
+    ? `${nObj(onMap)} на карте · ${no ? fmt(no) + " " + word + " (" + Math.round(100 * no / (onMap + no)) + "%)" : "все с территорией"}`
+    : "в выборке нет объектов на этой карте";
+  if (el("terrTable")) el("terrTable").innerHTML = terrTableHtml(TD, isMo, cfg.active);
+  if (!g) {
+    box.innerHTML = '<div class="hint">Контуры территорий не встроены в данные — пересоберите дашборд или переопубликуйте приложение.</div>';
+    if (el("terrLegend")) el("terrLegend").textContent = "";
+    return;
+  }
+  const m = TERR_METRICS.find(x => x.id === terrMetric) || TERR_METRICS[0];
+  const med = TD.med[m.id];
+  const val = v => v.on ? v[m.id] : null;
+  // предел шкалы: наименьший «круглый», в который укладывается 80% территорий с данными
+  let lim = TERR_LIM[3];
+  if (m.kind === "rel" && med) {
+    const a = rows.map(val).filter(x => x != null).map(x => Math.abs(x / med - 1)).sort((x, y) => x - y);
+    const q = a.length ? a[Math.min(a.length - 1, Math.floor(a.length * 0.8))] : 0;
+    lim = TERR_LIM.find(x => x >= Math.max(q, TERR_LIM[0])) || TERR_LIM[TERR_LIM.length - 1];
+  }
+  const maxN = Math.max(1, ...rows.map(v => v.n));
+  const colour = v => {
+    const x = val(v);
+    if (x == null) return null;
+    if (m.kind === "seq") return terrScale(TERR_SEQ, Math.sqrt(v.n / maxN));
+    const t = Math.max(-1, Math.min(1, (x / med - 1) / lim));      // −1 … +1 от медианы
+    return terrMix(TERR_NEUTRAL, (m.better === "low" ? t < 0 : t > 0) ? TERR_GOOD : TERR_BAD, Math.abs(t));
+  };
+  // ---- карта
+  const feats = g.features.filter(f => isMo ? f.k === 2 : f.k === 0);
+  const ctx = isMo ? g.features.filter(f => f.k === 0) : [];          // Москва на карте области — тёмный силуэт
+  const wrap = box.parentElement;
+  const avail = (wrap && wrap.clientWidth) || box.clientWidth || 600;
+  // Москва всегда вписывается в экран; минимальная ширина (cfg.minW) — только карта области:
+  // вписанная в телефон целиком, она слишком мелкая — лучше прокрутка
+  const P = terrProject(feats.concat(ctx), Math.max(avail, isMo ? cfg.minW || 520 : 0), cfg.maxH || 740);
+  // таблица территорий прокручивается в пределах высоты карты — колонки панели ровные
+  const tbl = el("terrTable");
+  if (tbl && cfg.capTable) tbl.style.maxHeight = P.H + "px";
+  let s = `<svg width="${P.W}" height="${P.H}" viewBox="0 0 ${P.W} ${P.H}" role="group"` +
+    ` aria-label="Карта: ${isMo ? "городские округа Московской области" : "округа Москвы"} — ${esc(m.label.toLowerCase())}">`;
+  if (ctx.length) {
+    const cx = P.X(376200), cy = P.Y(557500);                        // координаты — целые ×10⁴, как в кольцах
+    s += ctx.map(f => f.r.map(r => `<path class="tf ctx" data-scope="msk" tabindex="0" role="button" aria-label="Показать карту Москвы" d="${terrRing(r, P)}"/>`).join("")).join("") +
+      `<text class="tctx" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}">Москва</text>`;
+  }
+  // крупные территории рисуем первыми — маленькие остаются сверху для наведения
+  const paths = feats.slice().sort((a, b) => (terrBBox(b)[2] - terrBBox(b)[0]) * (terrBBox(b)[3] - terrBBox(b)[1]) -
+                                              (terrBBox(a)[2] - terrBBox(a)[0]) * (terrBBox(a)[3] - terrBBox(a)[1]));
+  paths.forEach(f => {
+    const v = TD.by.get(f.key), act = cfg.active === f.key, c = v ? colour(v) : null;
+    const fill = c ? terrRgb(c) : TERR_NONE;
+    const name = esc(terrName(f.key));
+    const label = v ? `${name}: ${nObj(v.n)}, ${nAnn(v.lots)}` : `${name}: объектов нет`;
+    // без объектов в выборке контур не кнопка: клик вёл бы в пустой список
+    s += `<path class="tf${act ? " on" : ""}${v ? "" : " off"}" data-k="${esc(f.key)}" d="${f.r.map(r => terrRing(r, P)).join("")}"` +
+      ` fill="${fill}" tabindex="${v ? 0 : -1}" role="${v ? "button" : "img"}"${v ? ` aria-pressed="${act}"` : ""} aria-label="${esc(label)}">` +
+      `<title>${esc(label)}${v ? " — клик: фильтр по территории" : ""}</title></path>`;
+  });
+  if (!isMo) {                                                        // районы Москвы — только контур
+    let d = "";
+    g.features.forEach(f => { if (f.k === 1) f.r.forEach(r => { d += terrRing(r, P); }); });
+    s += `<path class="tray" d="${d}"/>`;
+  }
+  if (m.id !== "n") paths.forEach(f => {                              // круги — число объектов
+    const v = TD.by.get(f.key);
+    if (!v || !v.on) return;
+    const c = terrLabelPoint(f);
+    s += `<circle class="tbub" cx="${P.X(c[1]).toFixed(1)}" cy="${P.Y(c[0]).toFixed(1)}" r="${(4 + 17 * Math.sqrt(v.n / maxN)).toFixed(1)}"/>`;
+  });
+  // подписи: Москва — округ и значение; область — названия крупных округов, да и те
+  // только если название помещается в контур (иначе подписи маленьких накладываются)
+  const fits = f => {
+    const b = terrBBox(f), text = isMo ? f.n : f.key;
+    return (b[3] - b[1]) / 1e4 * P.kx * P.s >= text.length * 6.4 + 4 && (b[2] - b[0]) / 1e4 * P.s >= 15;
+  };
+  const named = isMo ? paths.filter(f => (TD.by.get(f.key) || { n: 0 }).n >= Math.max(TERR_MIN_OBJ, maxN * 0.05) && fits(f)) : paths;
+  // подписи не перекрываются: крупнее по объектам — первыми; если подпись с числом не
+  // помещается — одно название (маленькая карта телефона), не помещается и оно — пропуск
+  const placed = [];
+  const hit = r => placed.some(q => r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3]);
+  named.slice().sort((a, b) => (TD.by.get(b.key) || { n: 0 }).n - (TD.by.get(a.key) || { n: 0 }).n).forEach(f => {
+    const v = TD.by.get(f.key), c = terrLabelPoint(f);
+    const col = v ? colour(v) : null, fill = col ? terrRgb(col) : TERR_NONE;
+    const ink = col && terrLight(col) ? TERR_INK_DARK : TERR_INK;
+    const x = P.X(c[1]), y = P.Y(c[0]), text = isMo ? f.n : f.key, w = text.length * 6.4;   // 6.4 px — знак подписи
+    let withVal = !isMo && v && val(v) != null, yy = y;
+    if (hit([x - w / 2, y - 16, w, 30])) {
+      if (hit([x - w / 2, y - 16, w, 16])) {
+        // маленькая карта телефона: название сдвигается от центра (шаг 7 px) — но внутри своего контура
+        const alt = [-7, 7, -14, 14, -21, 21, -28, 28].find(d => !hit([x - w / 2, y + d - 16, w, 16]) && f.r.some(r => terrInside(P.lat(y + d), P.lon(x), r)));
+        if (alt == null) return;
+        yy = y + alt;
+      }
+      withVal = false;
+    }
+    placed.push([x - w / 2, yy - 16, w, withVal ? 30 : 16]);
+    s += `<text class="tlab" x="${x.toFixed(1)}" y="${(yy - (withVal ? 5 : 0)).toFixed(1)}" fill="${ink}" stroke="${fill}">${esc(text)}</text>`;
+    if (withVal)
+      s += `<text class="tval" x="${x.toFixed(1)}" y="${(yy + 10).toFixed(1)}" fill="${ink}" stroke="${fill}">${esc(terrValTxt(m, val(v)))}</text>`;
+  });
+  box.innerHTML = s + "</svg>";
+  // карта шире экрана (область на телефоне): открываем её с Москвой по центру
+  if (wrap && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, P.X(376200) - wrap.clientWidth / 2);
+  const tip = document.createElement("div");
+  tip.className = "terrtip";
+  tip.id = "terrTip";
+  tip.setAttribute("role", "tooltip");
+  box.appendChild(tip);
+  // ---- легенда
+  if (el("terrLegend")) {
+    let lg = "";
+    const withData = rows.filter(v => val(v) != null);
+    if (m.kind === "seq") {
+      lg = `<span>меньше</span><i style="background:linear-gradient(90deg,${terrRgb(terrScale(TERR_SEQ, 0))},` +
+        `${terrRgb(terrScale(TERR_SEQ, 0.55))},${terrRgb(terrScale(TERR_SEQ, 1))})"></i><span>больше</span>` +
+        `<span>· объектов: ${withData.length ? fmt(Math.min(...withData.map(v => v.n))) + "…" + fmt(maxN) : "—"}</span>`;
+    } else if (med) {
+      const mid = m.id === "y" ? f1(med) + "%" : m.id === "ten" ? Math.round(med) + "%"
+        : m.id === "rate" ? fmt(Math.round(med)) + " ₽/м²" : fmtK(med) + " ₽/м²";
+      lg = `<span>−${Math.round(lim * 100)}% · ${m.lo}</span><i style="background:linear-gradient(90deg,` +
+        `${terrRgb(m.better === "low" ? TERR_GOOD : TERR_BAD)},${terrRgb(TERR_NEUTRAL)},${terrRgb(m.better === "low" ? TERR_BAD : TERR_GOOD)})"></i>` +
+        `<span>+${Math.round(lim * 100)}% · ${m.hi}</span><span>· медиана выборки: ${mid}</span>`;
+    } else lg = `<span>в выборке нет объектов с этим показателем</span>`;
+    lg += `<span>· тёмные контуры — нет данных (менее ${TERR_MIN_OBJ} объектов)</span>` +
+      (m.id !== "n" && withData.length ? "<span>· круги — число объектов</span>" : "") +
+      `<span>· ${esc(g.attribution)}</span>`;
+    el("terrLegend").innerHTML = lg;
+  }
+  // ---- поведение: клик, тап, клавиатура, подсказка; строка таблицы подсвечивает территорию
+  const placeTip = (x, y) => {
+    tip.style.display = "block";
+    const bb = box.getBoundingClientRect();
+    if (x + tip.offsetWidth > bb.width - 4) x = Math.max(4, bb.width - tip.offsetWidth - 4);
+    if (y + tip.offsetHeight > bb.height - 4) y = Math.max(4, bb.height - tip.offsetHeight - 4);
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  };
+  const showTip = (p, v) => {
+    const b = p.getBBox();                         // viewBox равен пикселям — координаты общие
+    tip.innerHTML = terrTip(v, TD, cfg.active === v.key, true);
+    placeTip(b.x + b.width / 2 + 14, b.y + b.height / 2 + 14);
+  };
+  const press = p => {
+    if (p.dataset.scope) { terrScope = p.dataset.scope; cfg.redraw(); return; }
+    cfg.toggle(p.dataset.k);
+  };
+  // тап пальцем: первый — подсказка (заменяет наведение), второй по той же территории —
+  // фильтр; тап мимо карты закрывает подсказку. Мышь и клавиатура — сразу фильтр
+  let touchTap = false, tipFor = null;
+  box.addEventListener("pointerdown", e => { touchTap = e.pointerType !== "mouse"; }, true);
+  if (window.__terrAway) document.removeEventListener("pointerdown", window.__terrAway, true);
+  window.__terrAway = e => { if (!box.contains(e.target)) { tip.style.display = "none"; tipFor = null; } };
+  document.addEventListener("pointerdown", window.__terrAway, true);
+  box.querySelectorAll(".tf").forEach(p => {
+    if (!p.classList.contains("off")) {
+      p.addEventListener("click", () => {
+        // мышь, клавиатура, повторный тап по подсказке и тап по уже выбранной территории — сразу действие
+        if (p.dataset.scope || !touchTap || tipFor === p || cfg.active === p.dataset.k) { touchTap = false; tipFor = null; press(p); return; }
+        touchTap = false; tipFor = p;
+        showTip(p, TD.by.get(p.dataset.k));
+      });
+      p.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); terrFocusKey = p.dataset.k || ""; press(p); }
+      });
+    }
+    p.addEventListener("mousemove", e => {
+      const v = TD.by.get(p.dataset.k), bb = box.getBoundingClientRect();
+      tip.innerHTML = p.dataset.scope ? `<div class="tt-h"><b>Москва</b></div><div><span>клик</span><b>карта округов</b></div>`
+        : v ? terrTip(v, TD) : `<div class="tt-h"><b>${esc(terrName(p.dataset.k))}</b></div><div><span>объектов в выборке</span><b>нет</b></div>`;
+      placeTip(e.clientX - bb.left + 16, e.clientY - bb.top + 16);
+    });
+    p.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  });
+  const tb = el("terrTable");
+  if (tb) tb.querySelectorAll("tr.terrRow").forEach(tr => {
+    const go = () => cfg.toggle(tr.dataset.k);
+    tr.addEventListener("click", go);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    tr.addEventListener("mouseenter", () => {
+      const p = [...box.querySelectorAll(".tf")].find(x => x.dataset.k === tr.dataset.k);
+      if (p) p.classList.add("hl");
+    });
+    tr.addEventListener("mouseleave", () => {
+      const p = [...box.querySelectorAll(".tf")].find(x => x.dataset.k === tr.dataset.k);
+      if (p) p.classList.remove("hl");
+    });
+  });
+  if (terrFocusKey) {                              // после перерисовки клавиатура остаётся на той же территории
+    const p = [...box.querySelectorAll(".tf")].find(x => x.dataset.k === terrFocusKey);
+    if (p) p.focus();
+    terrFocusKey = "";
+  }
+}
+
+// переключатели панели (вид и показатель) — общие для дашборда и приложения;
+// redraw — перерисовать панель host-программы
+function bindTerrControls(redraw) {
+  const el = id => document.getElementById(id);
+  document.querySelectorAll(".segbtn[data-scope]").forEach(b => b.addEventListener("click", () => {
+    terrScope = b.dataset.scope;
+    redraw();
+  }));
+  const sel = el("terrMetric");
+  if (sel) sel.addEventListener("change", () => {
+    terrMetric = sel.value;
+    redraw();
+  });
+}
+
 // ---------- фильтры, включаемые тапом по строке аналитики ----------
 // лестница с шагом 10 млн до 100 млн, выше — 50 млн; тот же список, что в дашборде
 const SEGS_FINE = [
@@ -1681,7 +2242,7 @@ function afterAnaFilter() {
   window.scrollTo({ top: Math.max(0, ana.offsetTop - head.offsetHeight - 8), behavior: "smooth" });
 }
 
-// skip = "tenant" | "seg": панель аналитики считает выборку без собственного
+// skip = "tenant" | "seg" | "terr": панель аналитики считает выборку без собственного
 // фильтра — список не сжимается до одной строки, переключение — одним тапом
 function filtered(skip) {
   const q = state.q.toLowerCase();
@@ -1701,6 +2262,8 @@ function filtered(skip) {
     if (state.region === "msk" && r.city !== "Москва") return false;
     if (state.region === "mo" && r.city === "Москва") return false;
     if (state.metroMax && !(r.metro_min != null && r.metro_min <= state.metroMax)) return false;
+    // территория — выбрана тапом по карте или по строке таблицы территорий
+    if (state.terr && skip !== "terr" && (r.terr || "") !== state.terr) return false;
     if (state.yMin && (r.yield_pct == null || r.yield_pct < +state.yMin)) return false;
     if (state.tenant && skip !== "tenant" && (r.tenant || "") !== state.tenant) return false;
     if (state.seg != null && skip !== "seg") {
@@ -2026,6 +2589,10 @@ function buildCtx(rows) {
   // при равном балле выше — чистые возможности, затем сумма «доходность + скидка метра»
   c.cand.sort((a, b) => b.score - a.score || (b.better - a.better) || (b.dy + 5 * b.disc) - (a.dy + 5 * a.disc));
   c.betterN = c.cand.filter(x => x.better).length;
+
+  // ---- Карта предложения: выборка без фильтра по территории — карта видна
+  // целиком, территории переключаются одним тапом
+  c.selTerr = (state.terr ? filtered("terr") : rows).filter(r => r.status === "active");
 
   // ---- Арендаторы. Выборка — без фильтра по самой сети: список остаётся
   // полным, активная сеть подсвечена.
@@ -2597,10 +3164,21 @@ function renderPrices() {
     : `<div class="hint">Нет объектов с ценой</div>`;
 }
 
+// ---- Карта предложения (панель над городами): считает выборку без собственного
+// фильтра по территории; аналитика не сворачивается — видно, как пересчитались панели
+function renderGeoTerr() {
+  const c = CTX;
+  if (!c) return;
+  renderTerr({ sel: c.selTerr, active: state.terr, scope: state.region, minW: 640,
+               toggle: k => { state.terr = k === state.terr ? "" : k; refresh(true); },
+               redraw: renderGeoTerr });
+}
+
 // ---- Локация: Москва и Подмосковье, станции и города
 function renderGeo() {
   const c = CTX;
   putCharts(c, ["aCityChart", "aMetroChart"]);
+  renderGeoTerr();
   // Города: над списком два итога — Москва и Подмосковье. Тап по итогу —
   // фильтр «Регион» (те же границы, что в строке), тап по городу — поиск
   const cityRow = (name, v, cls, attrs) =>
@@ -2623,6 +3201,7 @@ function renderGeo() {
       if (el.dataset.reg) {
         // повторный тап по активному региону снимает фильтр
         state.region = state.region === el.dataset.reg ? "" : el.dataset.reg;
+        terrKeepRegion();
         document.getElementById("fRegion").value = state.region;
       } else {
         state.q = el.dataset.q;
@@ -3007,7 +3586,7 @@ function card(r) {
     <div class="top"><div class="addr">${esc(r.title || r.address || "—")}</div>
       <div class="src">${esc(r.source)}${fd ? " · " + fd.slice(8, 10) + "." + fd.slice(5, 7) : ""}</div></div>
     ${r.title && r.address ? `<div class="line2">📍 ${esc(r.address)}</div>` : ""}
-    <div class="line2">${esc(r.metro || "метро не указано")}${r.metro_min ? " · " + r.metro_min + " мин пешком" : ""} · ${r.area ? fmt(Math.round(r.area)) : "—"} м²${r.price_per_m2 ? " · " + fmt(Math.round(r.price_per_m2)) + " ₽/м²" : ""}${r.city && r.city !== "Москва" ? " · " + esc(r.city) : ""}</div>
+    <div class="line2">${esc(r.metro || "метро не указано")}${r.metro_min ? " · " + r.metro_min + " мин пешком" : ""} · ${r.area ? fmt(Math.round(r.area)) : "—"} м²${r.price_per_m2 ? " · " + fmt(Math.round(r.price_per_m2)) + " ₽/м²" : ""}${r.city && r.city !== "Москва" ? " · " + esc(r.city) : ""}${r.terr && terrName(r.terr) !== r.city ? " · " + esc(terrName(r.terr)) : ""}</div>
     <div class="nums">
       <div><span>Цена</span><b>${fmtM(r.price)}</b></div>
       <div><span>Аренда/мес</span><b>${r.rent_month ? fmt(Math.round(r.rent_month)) : "—"} ₽</b></div>
@@ -3037,6 +3616,14 @@ function renderList(reset) {
       "Показаны объявления одного объекта (сравните цены брокеров)";
   } else {
     bar.style.display = "none";
+  }
+  // выбранная территория — над списком: выборка и аналитика считаются по ней
+  const tbar = document.getElementById("terrBar");
+  if (state.terr) {
+    tbar.style.display = "flex";
+    document.getElementById("terrLabel").textContent = "Территория: " + terrName(state.terr);
+  } else {
+    tbar.style.display = "none";
   }
   if (reset) { list.innerHTML = ""; shown = 0; }
   if (!rows.length) {
@@ -3174,7 +3761,9 @@ document.getElementById("fYield").addEventListener("change", e => {
   state.yMin = e.target.value; renderList(true);
 });
 document.getElementById("fRegion").addEventListener("change", e => {
-  state.region = e.target.value; renderList(true);
+  state.region = e.target.value;
+  terrKeepRegion();            // территория не из выбранного региона — снимаем
+  renderList(true);
 });
 document.getElementById("fMetro").addEventListener("change", e => {
   state.metroMax = e.target.value; renderList(true);
@@ -3196,11 +3785,22 @@ document.getElementById("fTenant").addEventListener("change", e => {
   renderList(true);
 });
 document.getElementById("more").addEventListener("click", () => renderList(false));
-document.getElementById("anaHead").addEventListener("click", () =>
-  document.getElementById("ana").classList.toggle("closed"));
+document.getElementById("anaHead").addEventListener("click", () => {
+  const ana = document.getElementById("ana"), opening = ana.classList.contains("closed");
+  ana.classList.toggle("closed");
+  // карта рисуется под реальную ширину: в свёрнутой аналитике она нулевая
+  if (opening) setTimeout(renderTab, 30);
+});
 document.getElementById("dupReset").addEventListener("click", () => {
   state.dup = ""; refresh(true);
 });
+document.getElementById("terrReset").addEventListener("click", () => {
+  state.terr = ""; refresh(true);
+});
+// вид и показатель карты предложения; поворот телефона — карта под новую ширину
+bindTerrControls(renderGeoTerr);
+let rsTimer = null;
+window.addEventListener("resize", () => { clearTimeout(rsTimer); rsTimer = setTimeout(renderGeoTerr, 300); });
 
 // вкладки аналитики — разделы те же, что в дашборде
 // сводка — последняя: в ней выводы по всем разделам выше
