@@ -3570,6 +3570,8 @@ function card(r) {
   const fd = mskDay(r.first_seen);   // дата обнаружения — «05.12» по Москве
   const y = r.yield_pct != null ? r.yield_pct.toFixed(1).replace(".", ",") + "%" : "—";
   const pb = r.payback_years ? r.payback_years.toFixed(1).replace(".", ",") + " лет" : "—";
+  // ставка аренды за м² в месяц — как колонка «Ставка» в таблице дашборда: аренда ÷ площадь
+  const rate = r.area > 0 && r.rent_month > 0 ? Math.round(r.rent_month / r.area) : null;
   const ycls = r.yield_pct >= 12 ? "y-hi" : (r.yield_pct && r.yield_pct < 9 ? "y-lo" : "");
   const badges = [];
   if (isNew(r)) badges.push(`<span class="badge b-new">NEW</span>`);
@@ -3590,6 +3592,7 @@ function card(r) {
     <div class="nums">
       <div><span>Цена</span><b>${fmtM(r.price)}</b></div>
       <div><span>Аренда/мес</span><b>${r.rent_month ? fmt(Math.round(r.rent_month)) : "—"} ₽</b></div>
+      <div><span>Ставка</span><b>${rate != null ? fmt(rate) + " ₽/м²" : "—"}</b></div>
       <div><span>Доходность</span><b class="${ycls}">${y}</b></div>
       <div><span>Окупаемость</span><b>${pb}</b></div>
     </div>
